@@ -2,6 +2,7 @@
 #include <iostream>
 #include <vector>
 #include <SFML/Graphics.hpp>
+#include "DisplayMode.h"
 #include "HighscoreManager.h"
 using namespace std;
 using namespace sf;
@@ -92,6 +93,10 @@ private:
 	sf::Text exit_btn_text;
 	float exit_btn_x, exit_btn_y;
 
+	// Display mode button in Options menu
+	sf::Font options_ui_font;
+	float display_btn_scale;
+
 	// Smooth hover animation state
 	float button_scales[7];
 	float options_scales[8];
@@ -127,12 +132,13 @@ public:
 	void checkWindow();
 	void drawMenu();
 	void checkMenuMousePosition(RenderWindow& window);
-	void checkOptionsMousePosition(RenderWindow& window, int& sfx_volume, int& bg_volume);
+	void checkOptionsMousePosition(RenderWindow& window, int& sfx_volume, int& bg_volume, DisplayMode& displayMode);
+	void drawOptionsDisplayControl(RenderWindow& window, DisplayMode displayMode);
 	void scrollingInstructions(View& view, RenderWindow& window, Event& events, Sprite& home_s);
 	void scrollingCredits(View& view, RenderWindow& window, Event& events, Sprite& home_s);
 	void returnToMainMenu(View& view, Sprite& home_s);
 
-	void runMainMenu(RenderWindow& window, Sprite& Home_sprite, View& view, int& sfx_volume, int& bg_volume);
+	void runMainMenu(RenderWindow& window, Sprite& Home_sprite, View& view, int& sfx_volume, int& bg_volume, DisplayMode& displayMode);
 
 	//Destructor:
 	~Menu();

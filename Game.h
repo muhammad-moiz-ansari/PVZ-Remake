@@ -71,6 +71,10 @@ private:
     Text scoreHudText;
     RectangleShape scoreHudBox;
 
+    // Display mode (Fullscreen / Windowed / Small)
+    DisplayMode activeDisplayMode;
+    DisplayMode desiredDisplayMode;
+
     bool needManualPace;
     std::chrono::steady_clock::time_point nextFrameTime;
 
@@ -84,12 +88,15 @@ public:
     View& getView();
     int& getsfx_Volume();
     int& getbg_volume();
+    DisplayMode& getDisplayMode();
 
     // Functions
     void createGameGrid();
     void runWindowEvents();
     void initializeGameGrid();
     void createWindow();
+    void applyDisplayMode(DisplayMode mode);
+    void syncDisplayMode();
     void paceFrame();
     void resetSession();
     std::string getLevelLabel(int lvl, bool victory = false) const;
@@ -110,6 +117,8 @@ inline Game::Game()
     pauseRequested = false;
     sessionScore = 0;
     runScoreSaved = false;
+    activeDisplayMode = DisplayMode::Fullscreen;
+    desiredDisplayMode = DisplayMode::Fullscreen;
     lastMusicVolume = -1.f;
     needManualPace = false;
 
@@ -117,15 +126,14 @@ inline Game::Game()
     general_font = new Font();
     general_font->loadFromFile("assets/Fonts/Scary Zombie.ttf");
 
-    if (!scoreHudFont.loadFromFile("assets/Fonts/Dwarven PVZ Font.ttf"))
-        scoreHudFont.loadFromFile("assets/Fonts/font_main.otf");
+    scoreHudFont.loadFromFile("assets/Fonts/font_main.otf");
     scoreHudText.setFont(scoreHudFont);
     scoreHudText.setCharacterSize(34);
-    scoreHudText.setFillColor(Color(248, 224, 128));
-    scoreHudText.setOutlineColor(Color(22, 16, 10));
-    scoreHudText.setOutlineThickness(2.5f);
-    scoreHudBox.setFillColor(Color(34, 30, 44, 210));
-    scoreHudBox.setOutlineColor(Color(142, 134, 164, 235));
+    scoreHudText.setFillColor(Color(255, 240, 175));
+    scoreHudText.setOutlineColor(Color(18, 14, 10));
+    scoreHudText.setOutlineThickness(3.5f);
+    scoreHudBox.setFillColor(Color(42, 34, 52, 220));
+    scoreHudBox.setOutlineColor(Color(156, 148, 178, 240));
     scoreHudBox.setOutlineThickness(3.f);
 
     // Home Screen
@@ -184,6 +192,11 @@ inline int& Game::getbg_volume()
     return bg_volume;
 }
 
+inline DisplayMode& Game::getDisplayMode()
+{
+    return desiredDisplayMode;
+}
+
 inline void Game::createGameGrid()
 {
     Game_grid = new char* [5];
@@ -204,10 +217,42 @@ inline void Game::initializeGameGrid()
     }
 }
 
+inline void Game::applyDisplayMode(DisplayMode mode)
+{
+    activeDisplayMode = mode;
+    desiredDisplayMode = mode;
+
+    if (mode == DisplayMode::Fullscreen)
+    {
+        window.create(VideoMode(1920, 1080), "Plants VS Zombies", Style::Fullscreen);
+    }
+    else
+    {
+        unsigned int winW = (mode == DisplayMode::Small) ? 960u : 1280u;
+        unsigned int winH = (mode == DisplayMode::Small) ? 540u : 720u;
+        window.create(VideoMode(winW, winH), "Plants VS Zombies", Style::Titlebar | Style::Close);
+        VideoMode desktop = VideoMode::getDesktopMode();
+        int posX = std::max(0, static_cast<int>(desktop.width - winW) / 2);
+        int posY = std::max(0, static_cast<int>(desktop.height - winH) / 2);
+        window.setPosition(Vector2i(posX, posY));
+    }
+
+    window.setVerticalSyncEnabled(true);
+    window.setView(*view);
+    nextFrameTime = std::chrono::steady_clock::now();
+}
+
+inline void Game::syncDisplayMode()
+{
+    if (desiredDisplayMode != activeDisplayMode)
+    {
+        applyDisplayMode(desiredDisplayMode);
+    }
+}
+
 inline void Game::createWindow()
 {
-    window.create(VideoMode(1920, 1080), "Plants VS Zombies", Style::Fullscreen);
-    window.setVerticalSyncEnabled(true);
+    applyDisplayMode(desiredDisplayMode);
 
     needManualPace = false;
 #ifdef _WIN32
@@ -298,7 +343,8 @@ inline void Game::runWindowEvents()
             }
             else
             {
-                PauseAction action = pauseMenu.handleClick(mousePos, bg_volume, sfx_volume);
+                PauseAction action = pauseMenu.handleClick(mousePos, bg_volume, sfx_volume, desiredDisplayMode);
+                syncDisplayMode();
                 if (action == PauseAction::Resume)
                 {
                     isPaused = false;
@@ -379,14 +425,15 @@ inline void Game::recordCurrentRunScore(bool victory)
 
 inline void Game::drawScoreHud()
 {
-    scoreHudText.setString("SCORE: " + std::to_string(sessionScore));
+    scoreHudText.setString("SCORE : " + std::to_string(sessionScore));
     FloatRect tb = scoreHudText.getLocalBounds();
-    const float padX = 22.f;
-    const float boxW = std::max(210.f, tb.width + padX * 2.f);
-    const float boxH = 54.f;
-    const float rightEdge = pauseMenu.getPauseButtonBounds().left - 18.f;
+    FloatRect pauseRect = pauseMenu.getPauseBaseBounds();
+    const float padX = 24.f;
+    const float boxW = std::max(230.f, tb.width + padX * 2.f);
+    const float boxH = pauseRect.height;
+    const float rightEdge = pauseRect.left - 14.f;
     const float boxX = rightEdge - boxW;
-    const float boxY = 26.f;
+    const float boxY = pauseRect.top;
 
     scoreHudBox.setSize(Vector2f(boxW, boxH));
     scoreHudBox.setPosition(boxX, boxY);
@@ -528,7 +575,7 @@ inline void Game::drawGame()
 
         if (isPaused)
         {
-            pauseMenu.draw(window, bg_volume, sfx_volume);
+            pauseMenu.draw(window, bg_volume, sfx_volume, desiredDisplayMode);
             return;
         }
 
@@ -566,7 +613,7 @@ inline void Game::drawGame()
             pauseMenu.open(window);
             pauseRequested = false;
             isPaused = true;
-            pauseMenu.draw(window, bg_volume, sfx_volume);
+            pauseMenu.draw(window, bg_volume, sfx_volume, desiredDisplayMode);
             return;
         }
 

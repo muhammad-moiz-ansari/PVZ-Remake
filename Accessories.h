@@ -95,9 +95,10 @@ public:
 	void sun_drop_and_collect(RenderWindow& window, int& sun_count, int& sfx_volume, Clock& sun_clock)
 	{
 
+		Vector2f mousePos = window.mapPixelToCoords(Mouse::getPosition(window));
 		if (
-			Mouse::getPosition(window).x > x && Mouse::getPosition(window).x < x + 70 &&
-			Mouse::getPosition(window).y > y && Mouse::getPosition(window).y < y + 70 &&
+			mousePos.x > x && mousePos.x < x + 70 &&
+			mousePos.y > y && mousePos.y < y + 70 &&
 			Mouse::isButtonPressed(Mouse::Left)
 			)
 		{
@@ -193,9 +194,10 @@ public:
 		window.draw(RosterSprite);
 		window.draw(button);
 
+		Vector2f mousePos = window.mapPixelToCoords(Mouse::getPosition(window));
 		if (Mouse::isButtonPressed(Mouse::Left)
-			&& Mouse::getPosition().x > 1400 && Mouse::getPosition().x < 1600
-			&& Mouse::getPosition().y > 900 && Mouse::getPosition().y < 1000
+			&& mousePos.x > 1400 && mousePos.x < 1600
+			&& mousePos.y > 900 && mousePos.y < 1000
 			&& packet_count_check == 6)
 		{
 			LETS_GOOOO = true;
@@ -278,8 +280,9 @@ public:
 				for (int j = 0; j < 9; j += 1)
 				{
 
-					if (Mouse::getPosition(window).x > grid_start_point_x + grid_block_size_x * level_scale_x * (j) && Mouse::getPosition(window).x < grid_start_point_x + grid_block_size_x * level_scale_x * (j + 1) &&
-						Mouse::getPosition(window).y > 30 + grid_start_point_y + grid_block_size_y * level_scale_y * (i) && Mouse::getPosition(window).y < 30 + grid_start_point_y + grid_block_size_y * level_scale_y * (i + 1)
+					Vector2f mousePos = window.mapPixelToCoords(Mouse::getPosition(window));
+					if (mousePos.x > grid_start_point_x + grid_block_size_x * level_scale_x * (j) && mousePos.x < grid_start_point_x + grid_block_size_x * level_scale_x * (j + 1) &&
+						mousePos.y > 30 + grid_start_point_y + grid_block_size_y * level_scale_y * (i) && mousePos.y < 30 + grid_start_point_y + grid_block_size_y * level_scale_y * (i + 1)
 						)
 
 					{
@@ -331,9 +334,10 @@ public:
 	void draw_shovel(RenderWindow& window, char** Game_grid, char& selected_identifier, const int& grid_block_size_x, const int& grid_start_point_x, const float& level_scale_x, const int& grid_block_size_y, const int& grid_start_point_y, const float& level_scale_y, int& sfx_volume, PLANTS& allPlants)
 	{
 
+		Vector2f mousePos = window.mapPixelToCoords(Mouse::getPosition(window));
 		if (
-			Mouse::getPosition(window).x > 300 && Mouse::getPosition(window).x < 450 &&
-			Mouse::getPosition(window).y > 900 && Mouse::getPosition(window).y < 1050 &&
+			mousePos.x > 300 && mousePos.x < 450 &&
+			mousePos.y > 900 && mousePos.y < 1050 &&
 			Mouse::isButtonPressed(Mouse::Left) && sfx_help
 			)
 		{
@@ -354,8 +358,8 @@ public:
 				{
 
 					if (
-						Mouse::getPosition(window).x > grid_start_point_x + grid_block_size_x * level_scale_x * (j) && Mouse::getPosition(window).x < grid_start_point_x + grid_block_size_x * level_scale_x * (j + 1) &&
-						Mouse::getPosition(window).y > 30 + grid_start_point_y + grid_block_size_y * level_scale_y * (i) && Mouse::getPosition(window).y < 30 + grid_start_point_y + grid_block_size_y * level_scale_y * (i + 1) &&
+						mousePos.x > grid_start_point_x + grid_block_size_x * level_scale_x * (j) && mousePos.x < grid_start_point_x + grid_block_size_x * level_scale_x * (j + 1) &&
+						mousePos.y > 30 + grid_start_point_y + grid_block_size_y * level_scale_y * (i) && mousePos.y < 30 + grid_start_point_y + grid_block_size_y * level_scale_y * (i + 1) &&
 						Mouse::isButtonPressed(Mouse::Left)
 						)
 					{

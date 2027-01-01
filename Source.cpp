@@ -5,6 +5,7 @@
 #include <SFML/Audio.hpp>
 #include <SFML/Graphics.hpp>
 #include <SFML/Window.hpp>
+#include "DisplayMode.h"
 #include "HighscoreManager.h"
 #include "Menu.h"
 #include "SoundManager.h"
@@ -40,7 +41,8 @@ int main()
         game->getWindow().clear();
 
         // Running Main Menu
-        game->getMenu()->runMainMenu(game->getWindow(), game->getHomeSprite(), game->getView(), game->getsfx_Volume(), game->getbg_volume());
+        game->getMenu()->runMainMenu(game->getWindow(), game->getHomeSprite(), game->getView(), game->getsfx_Volume(), game->getbg_volume(), game->getDisplayMode());
+        game->syncDisplayMode();
 
         // Gameplay / Level Rendering
         game->drawGame();

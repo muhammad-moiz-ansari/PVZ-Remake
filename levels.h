@@ -890,8 +890,8 @@ public:
 
 
 						if (
-							Mouse::getPosition(window).x > grid_start_point_x + grid_block_size_x * level_scale_x * (j) && Mouse::getPosition(window).x < grid_start_point_x + grid_block_size_x * level_scale_x * (j + 1) &&
-							Mouse::getPosition(window).y > 30 + grid_start_point_y + grid_block_size_y * level_scale_y * (i) && Mouse::getPosition(window).y < 30 + grid_start_point_y + grid_block_size_y * level_scale_y * (i + 1) &&
+							window.mapPixelToCoords(Mouse::getPosition(window)).x > grid_start_point_x + grid_block_size_x * level_scale_x * (j) && window.mapPixelToCoords(Mouse::getPosition(window)).x < grid_start_point_x + grid_block_size_x * level_scale_x * (j + 1) &&
+							window.mapPixelToCoords(Mouse::getPosition(window)).y > 30 + grid_start_point_y + grid_block_size_y * level_scale_y * (i) && window.mapPixelToCoords(Mouse::getPosition(window)).y < 30 + grid_start_point_y + grid_block_size_y * level_scale_y * (i + 1) &&
 							Game_grid[i][j] == 'Z' && sun_count >= sun_needed
 							)
 						{
@@ -1968,8 +1968,8 @@ public:
 
 
 						if (
-							Mouse::getPosition(window).x > grid_start_point_x + grid_block_size_x * level_scale_x * (j) && Mouse::getPosition(window).x < grid_start_point_x + grid_block_size_x * level_scale_x * (j + 1) &&
-							Mouse::getPosition(window).y > 30 + grid_start_point_y + grid_block_size_y * level_scale_y * (i) && Mouse::getPosition(window).y < 30 + grid_start_point_y + grid_block_size_y * level_scale_y * (i + 1) &&
+							window.mapPixelToCoords(Mouse::getPosition(window)).x > grid_start_point_x + grid_block_size_x * level_scale_x * (j) && window.mapPixelToCoords(Mouse::getPosition(window)).x < grid_start_point_x + grid_block_size_x * level_scale_x * (j + 1) &&
+							window.mapPixelToCoords(Mouse::getPosition(window)).y > 30 + grid_start_point_y + grid_block_size_y * level_scale_y * (i) && window.mapPixelToCoords(Mouse::getPosition(window)).y < 30 + grid_start_point_y + grid_block_size_y * level_scale_y * (i + 1) &&
 							Game_grid[i][j] == 'Z' && sun_count >= sun_needed
 							)
 						{
@@ -3060,8 +3060,8 @@ public:
 
 
 						if (
-							Mouse::getPosition(window).x > grid_start_point_x + grid_block_size_x * level_scale_x * (j) && Mouse::getPosition(window).x < grid_start_point_x + grid_block_size_x * level_scale_x * (j + 1) &&
-							Mouse::getPosition(window).y > 30 + grid_start_point_y + grid_block_size_y * level_scale_y * (i) && Mouse::getPosition(window).y < 30 + grid_start_point_y + grid_block_size_y * level_scale_y * (i + 1) &&
+							window.mapPixelToCoords(Mouse::getPosition(window)).x > grid_start_point_x + grid_block_size_x * level_scale_x * (j) && window.mapPixelToCoords(Mouse::getPosition(window)).x < grid_start_point_x + grid_block_size_x * level_scale_x * (j + 1) &&
+							window.mapPixelToCoords(Mouse::getPosition(window)).y > 30 + grid_start_point_y + grid_block_size_y * level_scale_y * (i) && window.mapPixelToCoords(Mouse::getPosition(window)).y < 30 + grid_start_point_y + grid_block_size_y * level_scale_y * (i + 1) &&
 							Game_grid[i][j] == 'Z' && sun_count >= sun_needed
 							)
 						{

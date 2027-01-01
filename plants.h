@@ -101,8 +101,8 @@ public:
 	{
 
 		if (
-			Mouse::getPosition(window).x > X && Mouse::getPosition(window).x < X + 150 &&
-			Mouse::getPosition(window).y > Y && Mouse::getPosition(window).y < Y + 110 &&
+			window.mapPixelToCoords(Mouse::getPosition(window)).x > X && window.mapPixelToCoords(Mouse::getPosition(window)).x < X + 150 &&
+			window.mapPixelToCoords(Mouse::getPosition(window)).y > Y && window.mapPixelToCoords(Mouse::getPosition(window)).y < Y + 110 &&
 			Mouse::isButtonPressed(Mouse::Left) && sun_count >= 100 && recharge_clock_pea.getElapsedTime().asSeconds() > 5
 			)
 		{
@@ -160,8 +160,8 @@ public:
 		draw_PeaPacket(window, true);
 
 
-		if (Mouse::getPosition(window).x > X && Mouse::getPosition(window).x < X + 150 &&
-			Mouse::getPosition(window).y > Y && Mouse::getPosition(window).y < Y + 110 &&
+		if (window.mapPixelToCoords(Mouse::getPosition(window)).x > X && window.mapPixelToCoords(Mouse::getPosition(window)).x < X + 150 &&
+			window.mapPixelToCoords(Mouse::getPosition(window)).y > Y && window.mapPixelToCoords(Mouse::getPosition(window)).y < Y + 110 &&
 			Mouse::isButtonPressed(Mouse::Left) && count <= 5 && check_pack_click
 			)
 		{
@@ -179,8 +179,8 @@ public:
 			packs_final[0] = true;
 		}
 
-		else if (Mouse::getPosition(window).x > X && Mouse::getPosition(window).x < X + 150 &&
-			Mouse::getPosition(window).y > Y && Mouse::getPosition(window).y < Y + 110 &&
+		else if (window.mapPixelToCoords(Mouse::getPosition(window)).x > X && window.mapPixelToCoords(Mouse::getPosition(window)).x < X + 150 &&
+			window.mapPixelToCoords(Mouse::getPosition(window)).y > Y && window.mapPixelToCoords(Mouse::getPosition(window)).y < Y + 110 &&
 			Mouse::isButtonPressed(Mouse::Right) && !check_pack_click
 			)
 		{
@@ -234,8 +234,8 @@ public:
 	{
 
 		if (
-			Mouse::getPosition(window).x > X && Mouse::getPosition(window).x < X + 150 &&
-			Mouse::getPosition(window).y > Y && Mouse::getPosition(window).y < Y + 110 &&
+			window.mapPixelToCoords(Mouse::getPosition(window)).x > X && window.mapPixelToCoords(Mouse::getPosition(window)).x < X + 150 &&
+			window.mapPixelToCoords(Mouse::getPosition(window)).y > Y && window.mapPixelToCoords(Mouse::getPosition(window)).y < Y + 110 &&
 			Mouse::isButtonPressed(Mouse::Left) && sun_count >= 50 && recharge_clock.getElapsedTime().asSeconds() > 3
 			)
 		{
@@ -294,8 +294,8 @@ public:
 		draw_SunPacket(window, true);
 
 
-		if (Mouse::getPosition(window).x > X && Mouse::getPosition(window).x < X + 150 &&
-			Mouse::getPosition(window).y > Y && Mouse::getPosition(window).y < Y + 110 &&
+		if (window.mapPixelToCoords(Mouse::getPosition(window)).x > X && window.mapPixelToCoords(Mouse::getPosition(window)).x < X + 150 &&
+			window.mapPixelToCoords(Mouse::getPosition(window)).y > Y && window.mapPixelToCoords(Mouse::getPosition(window)).y < Y + 110 &&
 			Mouse::isButtonPressed(Mouse::Left) && count <= 5 && check_pack_click
 			)
 		{
@@ -313,8 +313,8 @@ public:
 			packs_final[1] = true;
 		}
 
-		else if (Mouse::getPosition(window).x > X && Mouse::getPosition(window).x < X + 150 &&
-			Mouse::getPosition(window).y > Y && Mouse::getPosition(window).y < Y + 110 &&
+		else if (window.mapPixelToCoords(Mouse::getPosition(window)).x > X && window.mapPixelToCoords(Mouse::getPosition(window)).x < X + 150 &&
+			window.mapPixelToCoords(Mouse::getPosition(window)).y > Y && window.mapPixelToCoords(Mouse::getPosition(window)).y < Y + 110 &&
 			Mouse::isButtonPressed(Mouse::Right) && !check_pack_click
 			)
 		{
@@ -371,8 +371,8 @@ public:
 	{
 
 		if (
-			Mouse::getPosition(window).x > X && Mouse::getPosition(window).x < X + 150 &&
-			Mouse::getPosition(window).y > Y && Mouse::getPosition(window).y < Y + 110 &&
+			window.mapPixelToCoords(Mouse::getPosition(window)).x > X && window.mapPixelToCoords(Mouse::getPosition(window)).x < X + 150 &&
+			window.mapPixelToCoords(Mouse::getPosition(window)).y > Y && window.mapPixelToCoords(Mouse::getPosition(window)).y < Y + 110 &&
 			Mouse::isButtonPressed(Mouse::Left) && sun_count >= 200 && recharge_clock_pea.getElapsedTime().asSeconds() > 7
 			)
 		{
@@ -429,8 +429,8 @@ public:
 		draw_PeaPacket(window, true);
 
 
-		if (Mouse::getPosition(window).x > X && Mouse::getPosition(window).x < X + 150 &&
-			Mouse::getPosition(window).y > Y && Mouse::getPosition(window).y < Y + 110 &&
+		if (window.mapPixelToCoords(Mouse::getPosition(window)).x > X && window.mapPixelToCoords(Mouse::getPosition(window)).x < X + 150 &&
+			window.mapPixelToCoords(Mouse::getPosition(window)).y > Y && window.mapPixelToCoords(Mouse::getPosition(window)).y < Y + 110 &&
 			Mouse::isButtonPressed(Mouse::Left) && count <= 5 && check_pack_click
 			)
 		{
@@ -448,8 +448,8 @@ public:
 			packs_final[2] = true;
 		}
 
-		else if (Mouse::getPosition(window).x > X && Mouse::getPosition(window).x < X + 150 &&
-			Mouse::getPosition(window).y > Y && Mouse::getPosition(window).y < Y + 110 &&
+		else if (window.mapPixelToCoords(Mouse::getPosition(window)).x > X && window.mapPixelToCoords(Mouse::getPosition(window)).x < X + 150 &&
+			window.mapPixelToCoords(Mouse::getPosition(window)).y > Y && window.mapPixelToCoords(Mouse::getPosition(window)).y < Y + 110 &&
 			Mouse::isButtonPressed(Mouse::Right) && !check_pack_click
 			)
 		{
@@ -503,8 +503,8 @@ public:
 	{
 
 		if (
-			Mouse::getPosition(window).x > X && Mouse::getPosition(window).x < X + 150 &&
-			Mouse::getPosition(window).y > Y && Mouse::getPosition(window).y < Y + 110 &&
+			window.mapPixelToCoords(Mouse::getPosition(window)).x > X && window.mapPixelToCoords(Mouse::getPosition(window)).x < X + 150 &&
+			window.mapPixelToCoords(Mouse::getPosition(window)).y > Y && window.mapPixelToCoords(Mouse::getPosition(window)).y < Y + 110 &&
 			Mouse::isButtonPressed(Mouse::Left) && sun_count >= 225 && recharge_clock_cab.getElapsedTime().asSeconds() > 15
 			)
 		{
@@ -562,8 +562,8 @@ public:
 		draw_PeaPacket(window, true);
 
 
-		if (Mouse::getPosition(window).x > X && Mouse::getPosition(window).x < X + 150 &&
-			Mouse::getPosition(window).y > Y && Mouse::getPosition(window).y < Y + 110 &&
+		if (window.mapPixelToCoords(Mouse::getPosition(window)).x > X && window.mapPixelToCoords(Mouse::getPosition(window)).x < X + 150 &&
+			window.mapPixelToCoords(Mouse::getPosition(window)).y > Y && window.mapPixelToCoords(Mouse::getPosition(window)).y < Y + 110 &&
 			Mouse::isButtonPressed(Mouse::Left) && count <= 5 && check_pack_click
 			)
 		{
@@ -581,8 +581,8 @@ public:
 			packs_final[3] = true;
 		}
 
-		else if (Mouse::getPosition(window).x > X && Mouse::getPosition(window).x < X + 150 &&
-			Mouse::getPosition(window).y > Y && Mouse::getPosition(window).y < Y + 110 &&
+		else if (window.mapPixelToCoords(Mouse::getPosition(window)).x > X && window.mapPixelToCoords(Mouse::getPosition(window)).x < X + 150 &&
+			window.mapPixelToCoords(Mouse::getPosition(window)).y > Y && window.mapPixelToCoords(Mouse::getPosition(window)).y < Y + 110 &&
 			Mouse::isButtonPressed(Mouse::Right) && !check_pack_click
 			)
 		{
@@ -638,8 +638,8 @@ public:
 	{
 
 		if (
-			Mouse::getPosition(window).x > X && Mouse::getPosition(window).x < X + 150 &&
-			Mouse::getPosition(window).y > Y && Mouse::getPosition(window).y < Y + 110 &&
+			window.mapPixelToCoords(Mouse::getPosition(window)).x > X && window.mapPixelToCoords(Mouse::getPosition(window)).x < X + 150 &&
+			window.mapPixelToCoords(Mouse::getPosition(window)).y > Y && window.mapPixelToCoords(Mouse::getPosition(window)).y < Y + 110 &&
 			Mouse::isButtonPressed(Mouse::Left) && sun_count >= 50 && recharge_clock_wall.getElapsedTime().asSeconds() > 10
 			)
 		{
@@ -696,8 +696,8 @@ public:
 		draw_PeaPacket(window, true);
 
 
-		if (Mouse::getPosition(window).x > X && Mouse::getPosition(window).x < X + 150 &&
-			Mouse::getPosition(window).y > Y && Mouse::getPosition(window).y < Y + 110 &&
+		if (window.mapPixelToCoords(Mouse::getPosition(window)).x > X && window.mapPixelToCoords(Mouse::getPosition(window)).x < X + 150 &&
+			window.mapPixelToCoords(Mouse::getPosition(window)).y > Y && window.mapPixelToCoords(Mouse::getPosition(window)).y < Y + 110 &&
 			Mouse::isButtonPressed(Mouse::Left) && count <= 5 && check_pack_click
 			)
 		{
@@ -715,8 +715,8 @@ public:
 			packs_final[4] = true;
 		}
 
-		else if (Mouse::getPosition(window).x > X && Mouse::getPosition(window).x < X + 150 &&
-			Mouse::getPosition(window).y > Y && Mouse::getPosition(window).y < Y + 110 &&
+		else if (window.mapPixelToCoords(Mouse::getPosition(window)).x > X && window.mapPixelToCoords(Mouse::getPosition(window)).x < X + 150 &&
+			window.mapPixelToCoords(Mouse::getPosition(window)).y > Y && window.mapPixelToCoords(Mouse::getPosition(window)).y < Y + 110 &&
 			Mouse::isButtonPressed(Mouse::Right) && !check_pack_click
 			)
 		{
@@ -771,8 +771,8 @@ public:
 	{
 
 		if (
-			Mouse::getPosition(window).x > X && Mouse::getPosition(window).x < X + 150 &&
-			Mouse::getPosition(window).y > Y && Mouse::getPosition(window).y < Y + 110 &&
+			window.mapPixelToCoords(Mouse::getPosition(window)).x > X && window.mapPixelToCoords(Mouse::getPosition(window)).x < X + 150 &&
+			window.mapPixelToCoords(Mouse::getPosition(window)).y > Y && window.mapPixelToCoords(Mouse::getPosition(window)).y < Y + 110 &&
 			Mouse::isButtonPressed(Mouse::Left) && sun_count >= 175 && recharge_clock_pea.getElapsedTime().asSeconds() > 9
 			)
 		{
@@ -830,8 +830,8 @@ public:
 		draw_PeaPacket(window, true);
 
 
-		if (Mouse::getPosition(window).x > X && Mouse::getPosition(window).x < X + 150 &&
-			Mouse::getPosition(window).y > Y && Mouse::getPosition(window).y < Y + 110 &&
+		if (window.mapPixelToCoords(Mouse::getPosition(window)).x > X && window.mapPixelToCoords(Mouse::getPosition(window)).x < X + 150 &&
+			window.mapPixelToCoords(Mouse::getPosition(window)).y > Y && window.mapPixelToCoords(Mouse::getPosition(window)).y < Y + 110 &&
 			Mouse::isButtonPressed(Mouse::Left) && count <= 5 && check_pack_click
 			)
 		{
@@ -849,8 +849,8 @@ public:
 			packs_final[5] = true;
 		}
 
-		else if (Mouse::getPosition(window).x > X && Mouse::getPosition(window).x < X + 150 &&
-			Mouse::getPosition(window).y > Y && Mouse::getPosition(window).y < Y + 110 &&
+		else if (window.mapPixelToCoords(Mouse::getPosition(window)).x > X && window.mapPixelToCoords(Mouse::getPosition(window)).x < X + 150 &&
+			window.mapPixelToCoords(Mouse::getPosition(window)).y > Y && window.mapPixelToCoords(Mouse::getPosition(window)).y < Y + 110 &&
 			Mouse::isButtonPressed(Mouse::Right) && !check_pack_click
 			)
 		{
@@ -905,8 +905,8 @@ public:
 	{
 
 		if (
-			Mouse::getPosition(window).x > X && Mouse::getPosition(window).x < X + 150 &&
-			Mouse::getPosition(window).y > Y && Mouse::getPosition(window).y < Y + 110 &&
+			window.mapPixelToCoords(Mouse::getPosition(window)).x > X && window.mapPixelToCoords(Mouse::getPosition(window)).x < X + 150 &&
+			window.mapPixelToCoords(Mouse::getPosition(window)).y > Y && window.mapPixelToCoords(Mouse::getPosition(window)).y < Y + 110 &&
 			Mouse::isButtonPressed(Mouse::Left) && sun_count >= 75 && recharge_clock_pea.getElapsedTime().asSeconds() > 4
 			)
 		{
@@ -963,8 +963,8 @@ public:
 		draw_PeaPacket(window, true);
 
 
-		if (Mouse::getPosition(window).x > X && Mouse::getPosition(window).x < X + 150 &&
-			Mouse::getPosition(window).y > Y && Mouse::getPosition(window).y < Y + 110 &&
+		if (window.mapPixelToCoords(Mouse::getPosition(window)).x > X && window.mapPixelToCoords(Mouse::getPosition(window)).x < X + 150 &&
+			window.mapPixelToCoords(Mouse::getPosition(window)).y > Y && window.mapPixelToCoords(Mouse::getPosition(window)).y < Y + 110 &&
 			Mouse::isButtonPressed(Mouse::Left) && count <= 5 && check_pack_click
 			)
 		{
@@ -982,8 +982,8 @@ public:
 			packs_final[6] = true;
 		}
 
-		else if (Mouse::getPosition(window).x > X && Mouse::getPosition(window).x < X + 150 &&
-			Mouse::getPosition(window).y > Y && Mouse::getPosition(window).y < Y + 110 &&
+		else if (window.mapPixelToCoords(Mouse::getPosition(window)).x > X && window.mapPixelToCoords(Mouse::getPosition(window)).x < X + 150 &&
+			window.mapPixelToCoords(Mouse::getPosition(window)).y > Y && window.mapPixelToCoords(Mouse::getPosition(window)).y < Y + 110 &&
 			Mouse::isButtonPressed(Mouse::Right) && !check_pack_click
 			)
 		{
@@ -1040,8 +1040,8 @@ public:
 	{
 
 		if (
-			Mouse::getPosition(window).x > X && Mouse::getPosition(window).x < X + 150 &&
-			Mouse::getPosition(window).y > Y && Mouse::getPosition(window).y < Y + 110 &&
+			window.mapPixelToCoords(Mouse::getPosition(window)).x > X && window.mapPixelToCoords(Mouse::getPosition(window)).x < X + 150 &&
+			window.mapPixelToCoords(Mouse::getPosition(window)).y > Y && window.mapPixelToCoords(Mouse::getPosition(window)).y < Y + 110 &&
 			Mouse::isButtonPressed(Mouse::Left) && sun_count >= 100 && recharge_clock_wall.getElapsedTime().asSeconds() > 10
 			)
 		{
@@ -1096,8 +1096,8 @@ public:
 		draw_PeaPacket(window, true);
 
 
-		if (Mouse::getPosition(window).x > X && Mouse::getPosition(window).x < X + 150 &&
-			Mouse::getPosition(window).y > Y && Mouse::getPosition(window).y < Y + 110 &&
+		if (window.mapPixelToCoords(Mouse::getPosition(window)).x > X && window.mapPixelToCoords(Mouse::getPosition(window)).x < X + 150 &&
+			window.mapPixelToCoords(Mouse::getPosition(window)).y > Y && window.mapPixelToCoords(Mouse::getPosition(window)).y < Y + 110 &&
 			Mouse::isButtonPressed(Mouse::Left) && count <= 5 && check_pack_click
 			)
 		{
@@ -1115,8 +1115,8 @@ public:
 			packs_final[7] = true;
 		}
 
-		else if (Mouse::getPosition(window).x > X && Mouse::getPosition(window).x < X + 150 &&
-			Mouse::getPosition(window).y > Y && Mouse::getPosition(window).y < Y + 110 &&
+		else if (window.mapPixelToCoords(Mouse::getPosition(window)).x > X && window.mapPixelToCoords(Mouse::getPosition(window)).x < X + 150 &&
+			window.mapPixelToCoords(Mouse::getPosition(window)).y > Y && window.mapPixelToCoords(Mouse::getPosition(window)).y < Y + 110 &&
 			Mouse::isButtonPressed(Mouse::Right) && !check_pack_click
 			)
 		{
@@ -1171,8 +1171,8 @@ public:
 	{
 
 		if (
-			Mouse::getPosition(window).x > X && Mouse::getPosition(window).x < X + 150 &&
-			Mouse::getPosition(window).y > Y && Mouse::getPosition(window).y < Y + 110 &&
+			window.mapPixelToCoords(Mouse::getPosition(window)).x > X && window.mapPixelToCoords(Mouse::getPosition(window)).x < X + 150 &&
+			window.mapPixelToCoords(Mouse::getPosition(window)).y > Y && window.mapPixelToCoords(Mouse::getPosition(window)).y < Y + 110 &&
 			Mouse::isButtonPressed(Mouse::Left) && sun_count >= 150 && recharge_clock_pea.getElapsedTime().asSeconds() > 20
 			)
 		{
@@ -1228,8 +1228,8 @@ public:
 		draw_PeaPacket(window, true);
 
 
-		if (Mouse::getPosition(window).x > X && Mouse::getPosition(window).x < X + 150 &&
-			Mouse::getPosition(window).y > Y && Mouse::getPosition(window).y < Y + 110 &&
+		if (window.mapPixelToCoords(Mouse::getPosition(window)).x > X && window.mapPixelToCoords(Mouse::getPosition(window)).x < X + 150 &&
+			window.mapPixelToCoords(Mouse::getPosition(window)).y > Y && window.mapPixelToCoords(Mouse::getPosition(window)).y < Y + 110 &&
 			Mouse::isButtonPressed(Mouse::Left) && count <= 5 && check_pack_click
 			)
 		{
@@ -1247,8 +1247,8 @@ public:
 			packs_final[8] = true;
 		}
 
-		else if (Mouse::getPosition(window).x > X && Mouse::getPosition(window).x < X + 150 &&
-			Mouse::getPosition(window).y > Y && Mouse::getPosition(window).y < Y + 110 &&
+		else if (window.mapPixelToCoords(Mouse::getPosition(window)).x > X && window.mapPixelToCoords(Mouse::getPosition(window)).x < X + 150 &&
+			window.mapPixelToCoords(Mouse::getPosition(window)).y > Y && window.mapPixelToCoords(Mouse::getPosition(window)).y < Y + 110 &&
 			Mouse::isButtonPressed(Mouse::Right) && !check_pack_click
 			)
 		{
@@ -1832,8 +1832,8 @@ public:
 		}
 
 		if (
-			Mouse::getPosition(window).x > x_sun && Mouse::getPosition(window).x < x_sun + 70 &&
-			Mouse::getPosition(window).y > y_sun && Mouse::getPosition(window).y < y_sun + 70 &&
+			window.mapPixelToCoords(Mouse::getPosition(window)).x > x_sun && window.mapPixelToCoords(Mouse::getPosition(window)).x < x_sun + 70 &&
+			window.mapPixelToCoords(Mouse::getPosition(window)).y > y_sun && window.mapPixelToCoords(Mouse::getPosition(window)).y < y_sun + 70 &&
 			Mouse::isButtonPressed(Mouse::Left) && sun_show
 			)
 		{

@@ -245,6 +245,10 @@ Menu::Menu(float x , float y)
 	exit_btn_text.setOutlineColor(Color(14, 22, 14));
 	exit_btn_text.setOutlineThickness(2.5f);
 
+	if (!options_ui_font.loadFromFile("assets/Fonts/font_main.otf"))
+		options_ui_font = font;
+	display_btn_scale = 1.0f;
+
 	for (int i = 0; i < 7; ++i) button_scales[i] = 1.0f;
 	for (int i = 0; i < 8; ++i) options_scales[i] = 1.0f;
 	close_btn_scale = 1.0f;
@@ -449,7 +453,7 @@ void Menu::checkMenuMousePosition(RenderWindow& window)
 	}
 }
 
-void Menu::checkOptionsMousePosition(RenderWindow& window, int& sfx_volume, int& bg_volume)
+void Menu::checkOptionsMousePosition(RenderWindow& window, int& sfx_volume, int& bg_volume, DisplayMode& displayMode)
 {
 	Vector2f mousePos = window.mapPixelToCoords(Mouse::getPosition(window));
 	bool mouseDown = Mouse::isButtonPressed(Mouse::Left);
@@ -496,6 +500,54 @@ void Menu::checkOptionsMousePosition(RenderWindow& window, int& sfx_volume, int&
 	options_cursor_s = std::max(0, std::min(options_cursor_l, sfx_volume / 10));
 	options_sprite[6].setPosition(static_cast<float>(options_musicx + (options_cursor_m * options_cursor_jump)), static_cast<float>(options_musicy));
 	options_sprite[7].setPosition(static_cast<float>(options_soundx + (options_cursor_s * options_cursor_jump)), static_cast<float>(options_soundy));
+
+	// Screen Mode toggle button in Options menu
+	FloatRect dispRect(static_cast<float>(optionsx + 675), static_cast<float>(optionsy + 392), 545.f, 70.f);
+	bool dispHover = dispRect.contains(mousePos);
+	float dispTarget = (dispHover && mouseDown) ? 0.96f : (dispHover ? 1.05f : 1.0f);
+	display_btn_scale += (dispTarget - display_btn_scale) * 0.22f;
+	if (dispHover && justClicked)
+	{
+		displayMode = nextDisplayMode(displayMode);
+	}
+}
+
+void Menu::drawOptionsDisplayControl(RenderWindow& window, DisplayMode displayMode)
+{
+	Text lbl("SCREEN MODE", font, 40);
+	lbl.setFillColor(Color(232, 196, 85));
+	lbl.setOutlineColor(Color(18, 16, 10));
+	lbl.setOutlineThickness(2.5f);
+	lbl.setPosition(static_cast<float>(optionsx + 175), static_cast<float>(optionsy + 404));
+	window.draw(lbl);
+
+	FloatRect rect(static_cast<float>(optionsx + 675), static_cast<float>(optionsy + 392), 545.f, 70.f);
+	Vector2f mousePos = window.mapPixelToCoords(Mouse::getPosition(window));
+	bool hovered = rect.contains(mousePos);
+	float cx = rect.left + rect.width * 0.5f;
+	float cy = rect.top + rect.height * 0.5f;
+	float s = display_btn_scale;
+
+	Sprite btn(exit_btn_texture);
+	Vector2u texSz = exit_btn_texture.getSize();
+	if (texSz.x > 0 && texSz.y > 0)
+	{
+		btn.setOrigin(texSz.x * 0.5f, texSz.y * 0.5f);
+		btn.setScale((rect.width / static_cast<float>(texSz.x)) * s, (rect.height / static_cast<float>(texSz.y)) * s);
+		btn.setPosition(cx, cy);
+		btn.setColor(hovered ? Color(255, 255, 255) : Color(230, 230, 238));
+		window.draw(btn);
+	}
+
+	Text val(displayModeLabel(displayMode), options_ui_font, 28);
+	val.setFillColor(hovered ? Color(120, 255, 115) : Color(56, 218, 56));
+	val.setOutlineColor(Color(14, 22, 14));
+	val.setOutlineThickness(2.5f);
+	FloatRect vb = val.getLocalBounds();
+	val.setOrigin(vb.left + vb.width * 0.5f, vb.top + vb.height * 0.5f);
+	val.setScale(s, s);
+	val.setPosition(cx, cy - 2.f);
+	window.draw(val);
 }
 
 void Menu::scrollingInstructions(View& view, RenderWindow& window, Event& events, Sprite& home_s)
@@ -526,7 +578,7 @@ void Menu::scrollingCredits(View& view, RenderWindow& window, Event& events, Spr
 	}
 }
 
-void Menu::runMainMenu(RenderWindow& window, Sprite& Home_sprite, View& view, int& sfx_volume, int& bg_volume)
+void Menu::runMainMenu(RenderWindow& window, Sprite& Home_sprite, View& view, int& sfx_volume, int& bg_volume, DisplayMode& displayMode)
 {
 	////////////////////////////
 	//                        //
@@ -574,10 +626,11 @@ void Menu::runMainMenu(RenderWindow& window, Sprite& Home_sprite, View& view, in
 		window.setView(view);
 		window.draw(Home_sprite);
 
-		checkOptionsMousePosition(window, sfx_volume, bg_volume);
+		checkOptionsMousePosition(window, sfx_volume, bg_volume, displayMode);
 
 		for (int i = 0; i < numofoptions; ++i)
 			window.draw(options_sprite[i]);
+		drawOptionsDisplayControl(window, displayMode);
 	}
 
 	/////////////////////////////
