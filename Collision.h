@@ -53,12 +53,11 @@ public:
 		}
 
 
-	if (test_plant.pea_proj.pea_x >= zombie.position_x && test_plant.pea_proj.pea_x <= zombie.position_x + 100)
+	if (zombie.health > 0 && test_plant.pea_proj.consumeHit(zombie.position_x))
 	{
 		zombie.hitSFX.setVolume(sfx_volume);
 		zombie.hitSFX.play();
 		zombie.health -= 1;
-		test_plant.pea_proj.pea_proj_destroy = true;
 	}
 
 
@@ -90,12 +89,11 @@ public:
 		}
 
 
-		if (test_plant.pea_proj.pea_x >= zombie.position_x && test_plant.pea_proj.pea_x <= zombie.position_x + 100)
+		if (zombie.health > 0 && test_plant.pea_proj.consumeHit(zombie.position_x))
 		{
 			zombie.hitSFX.setVolume(sfx_volume);
 			zombie.hitSFX.play();
 			zombie.health -= 1;
-			test_plant.pea_proj.pea_proj_destroy = true;
 		}
 
 
@@ -122,9 +120,8 @@ public:
 		}
 
 
-		if (test_plant.snow_proj.pea_x >= zombie.position_x && test_plant.snow_proj.pea_x <= zombie.position_x + 100)
+		if (zombie.health > 0 && test_plant.snow_proj.consumeHit(zombie.position_x))
 		{
-
 			zombie.walk_speed = 0.15f;
 
 			for (int i = 0; i < zombie.walk_sprites; i += 1)
@@ -139,13 +136,9 @@ public:
 			for (int i = 0; i < zombie.eat_sprites; i += 1)
 				zombie.eat_2[i].setColor(Color(100, 200, 255, 255));
 
-//////////////////////////
-
-
 			zombie.hitSFX.setVolume(sfx_volume);
 			zombie.hitSFX.play();
 			zombie.health -= 1;
-			test_plant.snow_proj.pea_proj_destroy = true;
 		}
 
 
@@ -178,21 +171,18 @@ public:
 		}
 
 
-		if (test_plant.pea_proj1.pea_x >= zombie.position_x && test_plant.pea_proj1.pea_x <= zombie.position_x + 100)
+		if (zombie.health > 0 && test_plant.pea_proj1.consumeHit(zombie.position_x))
 		{
 			zombie.hitSFX.setVolume(sfx_volume);
 			zombie.hitSFX.play();
 			zombie.health -= 1;
-			test_plant.pea_proj1.pea_proj_destroy = true;
 		}
 
-
-		if (test_plant.pea_proj2.pea_x >= zombie.position_x && test_plant.pea_proj2.pea_x <= zombie.position_x + 100)
+		if (zombie.health > 0 && test_plant.pea_proj2.consumeHit(zombie.position_x))
 		{
 			zombie.hitSFX.setVolume(sfx_volume);
 			zombie.hitSFX.play();
 			zombie.health -= 1;
-			test_plant.pea_proj2.pea_proj_destroy = true;
 		}
 
 
@@ -225,16 +215,11 @@ public:
 		}
 
 
-		if (
-			(test_plant.pea_proj.pea_x >= zombie.position_x + 20 && test_plant.pea_proj.pea_x <= zombie.position_x + 40) &&
-			(test_plant.pea_proj.pea_y >= zombie.position_y + 50 && test_plant.pea_proj.pea_y <= zombie.position_y + 100)
-			)
-
+		if (zombie.health > 0 && test_plant.pea_proj.consumeHit(zombie.position_x, zombie.position_y))
 		{
 			zombie.hitSFX.setVolume(sfx_volume);
 			zombie.hitSFX.play();
 			zombie.health -= 2;
-			test_plant.pea_proj.pea_proj_destroy = true;
 		}
 
 

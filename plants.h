@@ -1,4 +1,5 @@
 #pragma once
+#include <cmath>
 
 using namespace sf;
 
@@ -1267,10 +1268,19 @@ class catProjectile
 public:
 	Texture PeaTexture;
 
+	struct Bullet
+	{
+		float x = -100.f;
+		float y = -100.f;
+		bool active = false;
+	};
+	static constexpr int MAX_BULLETS = 6;
+	Bullet bullets[MAX_BULLETS];
+
 	float pea_x = -100;
 	float pea_y = -100;
 	Sprite pea;
-	bool pea_proj_destroy = false;
+	bool pea_proj_destroy = true;
 
 	SharedSoundBuffer shootBuff;
 	SharedSound shoot_sfx;
@@ -1284,81 +1294,116 @@ public:
 	//Constructor
 	catProjectile()
 	{
-
 		PeaTexture.loadFromFile("assets/Plants/pea_proj.png");
 		pea.setTexture(PeaTexture);
 		pea.setScale(4, 4);
 
-		/////////////////
-
 		shootBuff.loadFromFile("assets/Sounds/throw.ogg");
 		shoot_sfx.setBuffer(shootBuff);
+	}
 
+	void clear()
+	{
+		for (int i = 0; i < MAX_BULLETS; ++i)
+			bullets[i].active = false;
+		pea_x = -100.f;
+		pea_y = -100.f;
+		pea_proj_destroy = true;
+	}
 
+	bool consumeHit(float zx, float zy)
+	{
+		for (int i = 0; i < MAX_BULLETS; ++i)
+		{
+			if (bullets[i].active &&
+				bullets[i].x >= zx + 10.f && bullets[i].x <= zx + 95.f &&
+				bullets[i].y >= zy + 20.f && bullets[i].y <= zy + 135.f)
+			{
+				bullets[i].active = false;
+				return true;
+			}
+		}
+		return false;
 	}
 
 	//Functions
 	void pea_functionalty(RenderWindow& window, bool& zombie_present, int& sfx_volume, bool& pea_helper, float x, float& y, float time)
 	{
-
-		if (pea_shoot_clock.getElapsedTime().asSeconds() > time && zombie_present)// || pea_proj_destroy) quantum pea
+		if (pea_shoot_clock.getElapsedTime().asSeconds() > time && zombie_present)
 		{
-			shoot_sfx.setVolume(sfx_volume);
-
-			if (pea_helper)
+			for (int i = 0; i < MAX_BULLETS; ++i)
 			{
-				pea_x = x + 60;
-				pea_y = y + 5;
-				pea_helper = false;
+				if (!bullets[i].active)
+				{
+					bullets[i].x = x + 60.f;
+					bullets[i].y = y + 5.f;
+					bullets[i].active = true;
+					break;
+				}
 			}
 
+			shoot_sfx.setVolume(sfx_volume);
 			shoot_sfx.play();
 			pea_shoot_clock.restart();
 			pea_helper = true;
 			pea_proj_destroy = false;
 			shooting_animation_adjustment_clock.restart();
-
 		}
 
-		if (!pea_proj_destroy)// && zombie_present)
+		for (int i = 0; i < MAX_BULLETS; ++i)
 		{
-			if (pea_x <= zomX + 10)
-				pea_x += 5;
+			if (!bullets[i].active)
+				continue;
 
-			else if (pea_x > zomX + 10)
-				pea_x -= 3;
+			if (zombie_present && zomX > 0.f)
+			{
+				float tx = zomX + 35.f;
+				float ty = zomY + 65.f;
+				float dx = tx - bullets[i].x;
+				float dy = ty - bullets[i].y;
+				float dist = std::sqrt(dx * dx + dy * dy);
+				if (dist > 0.1f)
+				{
+					const float speed = 11.5f;
+					bullets[i].x += (dx / dist) * speed;
+					bullets[i].y += (dy / dist) * speed;
+				}
+			}
+			else
+			{
+				bullets[i].x += 12.f;
+			}
 
-			if (pea_y <= zomY + 30)
-				pea_y += 3;
+			if (bullets[i].x > 1960.f || bullets[i].x < -120.f || bullets[i].y < -120.f || bullets[i].y > 1200.f)
+			{
+				bullets[i].active = false;
+				continue;
+			}
 
-			else if (pea_y > zomY + 30)
-				pea_y -= 3;
-
-
-			pea.setPosition(pea_x, pea_y);
+			pea.setPosition(bullets[i].x, bullets[i].y);
 			window.draw(pea);
 		}
-
-		else if (pea_proj_destroy)// && zombie_present)
-		{
-			pea_x = -10;
-			pea_y = -10;
-			pea_helper = true;
-		}
-
-
 	}
 };
 //////////////////////////////
 class Projectile
 {
 public:
+	struct Bullet
+	{
+		float x = -100.f;
+		float y = -100.f;
+		bool active = false;
+	};
+	static constexpr int MAX_BULLETS = 6;
+	Bullet bullets[MAX_BULLETS];
+
 	Texture PeaTexture;
 
 	float pea_x = -100;
 	float pea_y = -100;
 	Sprite pea;
-	bool pea_proj_destroy = false;
+	bool pea_proj_destroy = true;
 
 	SharedSoundBuffer shootBuff;
 	SharedSound shoot_sfx;
@@ -1369,57 +1414,75 @@ public:
 	//Constructor
 	Projectile()
 	{
-
 		PeaTexture.loadFromFile("assets/Plants/pea_proj.png");
 		pea.setTexture(PeaTexture);
 		pea.setScale(4, 4);
 
-		/////////////////
-
 		shootBuff.loadFromFile("assets/Sounds/throw.ogg");
 		shoot_sfx.setBuffer(shootBuff);
+	}
 
+	void clear()
+	{
+		for (int i = 0; i < MAX_BULLETS; ++i)
+			bullets[i].active = false;
+		pea_x = -100.f;
+		pea_y = -100.f;
+		pea_proj_destroy = true;
+	}
 
+	bool consumeHit(float zx)
+	{
+		for (int i = 0; i < MAX_BULLETS; ++i)
+		{
+			if (bullets[i].active && bullets[i].x >= zx && bullets[i].x <= zx + 100.f)
+			{
+				bullets[i].active = false;
+				return true;
+			}
+		}
+		return false;
 	}
 
 	//Functions
 	void pea_functionalty(RenderWindow& window, bool& zombie_present, int& sfx_volume, bool& pea_helper, float x, float& y, float time)
 	{
-
-		if (pea_shoot_clock.getElapsedTime().asSeconds() > time && zombie_present)// || pea_proj_destroy) quantum pea
+		if (pea_shoot_clock.getElapsedTime().asSeconds() > time && zombie_present)
 		{
-			shoot_sfx.setVolume(sfx_volume);
-
-			if (pea_helper)
+			for (int i = 0; i < MAX_BULLETS; ++i)
 			{
-				pea_x = x + 60;
-				pea_y = y + 5;
-				pea_helper = false;
+				if (!bullets[i].active)
+				{
+					bullets[i].x = x + 60.f;
+					bullets[i].y = y + 5.f;
+					bullets[i].active = true;
+					break;
+				}
 			}
 
+			shoot_sfx.setVolume(sfx_volume);
 			shoot_sfx.play();
 			pea_shoot_clock.restart();
 			pea_helper = true;
 			pea_proj_destroy = false;
 			shooting_animation_adjustment_clock.restart();
-
 		}
 
-		if (!pea_proj_destroy)// && zombie_present)
+		for (int i = 0; i < MAX_BULLETS; ++i)
 		{
+			if (!bullets[i].active)
+				continue;
+
+			bullets[i].x += 14.f;
+			if (bullets[i].x > 1960.f)
+			{
+				bullets[i].active = false;
+				continue;
+			}
+
+			pea.setPosition(bullets[i].x, bullets[i].y);
 			window.draw(pea);
-			pea_x += 5;
-			pea.setPosition(pea_x, pea_y);
 		}
-
-		else if (pea_proj_destroy)// && zombie_present)
-		{
-			pea_x = -10;
-			pea_y = -10;
-			pea_helper = true;
-		}
-
-
 	}
 };
 
@@ -1520,8 +1583,7 @@ public:
 	{
 		row_number = row;
 
-		if (zombie_present)
-			pea_proj.pea_functionalty(window, zombie_present, sfx_volume, pea_helper, position_x, position_y, 1.5);
+		pea_proj.pea_functionalty(window, zombie_present, sfx_volume, pea_helper, position_x, position_y, 1.5);
 
 		//		cout << "\nZombie present : " << zombie_present;
 
@@ -1585,11 +1647,8 @@ public:
 		position_y = -200;
 		zombie_present = false;
 		pea_helper = 0;
-		pea_proj.pea_x = -100;
-		pea_proj.pea_y = -100;
 		row_number = -10;
-		pea_proj.pea_proj_destroy = true;
-
+		pea_proj.clear();
 	}
 
 	void revive(int hp)
@@ -1598,7 +1657,7 @@ public:
 		notExisting = false;
 		health = hp;
 		zombie_present = false;
-		pea_proj.pea_proj_destroy = true;
+		pea_proj.clear();
 	}
 
 	void existence_check()
@@ -2009,14 +2068,9 @@ public:
 		zombie_present = false;
 		pea_helper = 0;
 
-		pea_proj1.pea_x = -100;
-		pea_proj1.pea_y = -100;
-		pea_proj2.pea_x = -100;
-		pea_proj2.pea_y = -100;
-
 		row_number = -10;
-		pea_proj1.pea_proj_destroy = true;
-		pea_proj2.pea_proj_destroy = true;
+		pea_proj1.clear();
+		pea_proj2.clear();
 	}
 
 	void revive(int hp)
@@ -2025,8 +2079,8 @@ public:
 		notExisting = false;
 		health = hp;
 		zombie_present = false;
-		pea_proj1.pea_proj_destroy = true;
-		pea_proj2.pea_proj_destroy = true;
+		pea_proj1.clear();
+		pea_proj2.clear();
 	}
 
 	void existence_check()
@@ -2144,8 +2198,7 @@ public:
 	{
 		row_number = row;
 
-		if (zombie_present)
-			pea_proj.pea_functionalty(window, zombie_present, sfx_volume, pea_helper, position_x, position_y, 1);
+		pea_proj.pea_functionalty(window, zombie_present, sfx_volume, pea_helper, position_x, position_y, 1);
 
 		//		cout << "\nZombie present : " << zombie_present;
 
@@ -2209,11 +2262,8 @@ public:
 		position_y = -200;
 		zombie_present = false;
 		pea_helper = 0;
-		pea_proj.pea_x = -100;
-		pea_proj.pea_y = -100;
 		row_number = -10;
-		pea_proj.pea_proj_destroy = true;
-
+		pea_proj.clear();
 	}
 
 	void revive(int hp)
@@ -2222,7 +2272,7 @@ public:
 		notExisting = false;
 		health = hp;
 		zombie_present = false;
-		pea_proj.pea_proj_destroy = true;
+		pea_proj.clear();
 	}
 
 	void existence_check()
@@ -2504,8 +2554,7 @@ public:
 	{
 		row_number = row;
 
-		if (zombie_present)
-			snow_proj.pea_functionalty(window, zombie_present, sfx_volume, pea_helper, position_x, position_y, 1.5);
+		snow_proj.pea_functionalty(window, zombie_present, sfx_volume, pea_helper, position_x, position_y, 1.5);
 
 		//		cout << "\nZombie present : " << zombie_present;
 
@@ -2569,11 +2618,8 @@ public:
 		position_y = -200;
 		zombie_present = false;
 		pea_helper = 0;
-		snow_proj.pea_x = -100;
-		snow_proj.pea_y = -100;
 		row_number = -10;
-		snow_proj.pea_proj_destroy = true;
-
+		snow_proj.clear();
 	}
 
 	void revive(int hp)
@@ -2582,7 +2628,7 @@ public:
 		notExisting = false;
 		health = hp;
 		zombie_present = false;
-		snow_proj.pea_proj_destroy = true;
+		snow_proj.clear();
 	}
 
 	void existence_check()
@@ -2701,8 +2747,7 @@ public:
 	{
 		row_number = row;
 
-		if (zombie_present)
-			pea_proj.pea_functionalty(window, zombie_present, sfx_volume, pea_helper, position_x, position_y, 1.5);
+		pea_proj.pea_functionalty(window, zombie_present, sfx_volume, pea_helper, position_x, position_y, 1.5);
 
 		//		cout << "\nZombie present : " << zombie_present;
 
@@ -2766,11 +2811,8 @@ public:
 		position_y = -200;
 		zombie_present = false;
 		pea_helper = 0;
-		pea_proj.pea_x = -100;
-		pea_proj.pea_y = -100;
 		row_number = -10;
-		pea_proj.pea_proj_destroy = true;
-
+		pea_proj.clear();
 	}
 
 	void revive(int hp)
@@ -2779,7 +2821,7 @@ public:
 		notExisting = false;
 		health = hp;
 		zombie_present = false;
-		pea_proj.pea_proj_destroy = true;
+		pea_proj.clear();
 	}
 
 	void existence_check()
