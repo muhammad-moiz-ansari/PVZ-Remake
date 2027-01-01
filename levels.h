@@ -103,6 +103,11 @@ public:
 
 	}
 
+	Clock& getClock()
+	{
+		return clock;
+	}
+
 	void draw_level(RenderWindow& window, const int& grid_start_point_x, const int& grid_start_point_y, const int& grid_block_size_x, const int& grid_block_size_y, const float& level_scale_x, const float& level_scale_y, char** Game_grid, int& sfx_volume, PLANTS& allPlants, int& level_screens)
 	{
 
@@ -229,13 +234,14 @@ public:
 				if (clock.getElapsedTime().asSeconds() >= 5)
 				{
 					level_screens = 2;
+					ofstream output("Text.txt");
 
 					int count = 0;
 					for (int i = 0; i < 5; i += 1)
 					{
 						for (int j = 0; j < 9; j += 1)
 						{
-
+							output << Game_grid[i][j];
 
 							allPlants.cats[count].end_peaShooter();
 							allPlants.fumePlant[count].end_peaShooter();
@@ -249,6 +255,7 @@ public:
 							count += 1;
 						}
 					}
+					output << to_string(2);
 				}
 			}
 			if (!heartBool[0] && !heartBool[1])
@@ -1006,6 +1013,11 @@ public:
 
 	}
 
+	Clock& getClock()
+	{
+		return clock;
+	}
+
 	void draw_level(RenderWindow& window, const int& grid_start_point_x, const int& grid_start_point_y, const int& grid_block_size_x, const int& grid_block_size_y, const float& level_scale_x, const float& level_scale_y, char** Game_grid, int& sfx_volume, PLANTS& allPlants, int& level_screens)
 	{
 
@@ -1128,12 +1140,14 @@ public:
 				if (clock.getElapsedTime().asSeconds() >= 5)
 				{
 					level_screens = 3;
+					ofstream output("Text.txt");
 
 					int count = 0;
 					for (int i = 0; i < 5; i += 1)
 					{
 						for (int j = 0; j < 9; j += 1)
 						{
+							output << Game_grid[i][j];
 
 							allPlants.cats[count].end_peaShooter();
 							allPlants.fumePlant[count].end_peaShooter();
@@ -1147,7 +1161,7 @@ public:
 							count += 1;
 						}
 					}
-
+					output << to_string(3);
 				}
 			}
 
@@ -1950,6 +1964,11 @@ public:
 		packBuff.loadFromFile("Data/Sounds/packet.ogg");
 		packSFX.setBuffer(packBuff);
 
+	}
+
+	Clock& getClock()
+	{
+		return clock;
 	}
 
 	void draw_level(RenderWindow& window, const int& grid_start_point_x, const int& grid_start_point_y, const int& grid_block_size_x, const int& grid_block_size_y, const float& level_scale_x, const float& level_scale_y, char** Game_grid, int& sfx_volume, PLANTS& allPlants, int& level_screens)

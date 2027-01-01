@@ -1,33 +1,50 @@
 #include <iostream>
+#include <fstream>
 #include <ctime>
+#include <string>
+#include <SFML/Audio.hpp>
 #include <SFML/Graphics.hpp>
 #include <SFML/Window.hpp>
-#include <SFML/Audio.hpp>
-#include "Packets.h"
+#include "Menu.h"
 #include "plants.h"
 #include "Accessories.h"
 #include "Zombies.h"
 #include "Collision.h"
-#include "Levels.h"
+#include "levels.h"
 #include "Game.h"
 
 using namespace sf;
 
 int main()
 {
+    Game* game = new Game();
 
-    srand(time(0));
+    srand(static_cast<unsigned int>(time(0)));
 
-    ///window
-    RenderWindow window(VideoMode(1920, 1080), "Plants VS Zombies", Style::Fullscreen);
+    // Creating 5x9 game grid
+    game->createGameGrid();
+    game->initializeGameGrid();
 
-    //level 1 setup
-    Game* I_poured_A_lot_of_effort_into_This = new Game;
-    I_poured_A_lot_of_effort_into_This->main_game(window);
+    // Creating window
+    game->createWindow();
 
+    while (game->getWindow().isOpen())
+    {
+        // Window Events
+        game->runWindowEvents();
 
-    delete I_poured_A_lot_of_effort_into_This;
+        // Running Main Menu
+        game->getMenu()->runMainMenu(game->getWindow(), game->getHomeSprite(), game->getView(), game->getsfx_Volume(), game->getbg_volume());
+
+        // Gameplay / Level Rendering
+        game->drawGame();
+
+        // Display & Clear
+        game->getWindow().display();
+        game->getWindow().clear();
+    }
+
+    delete game;
 
     return 0;
 }
-

@@ -1,124 +1,310 @@
 #pragma once
+#include <fstream>
+#include <iostream>
+#include <string>
+using namespace sf;
 
 class Game
 {
-    Font general_font;
-    char** Game_grid;
-    PLANTS allPlants;
-    int bg_volume = 50; 
+private:
     const int grid_block_size_x = 82;
     const int grid_block_size_y = 98;
     const int grid_start_point_x = 480;
     const int grid_start_point_y = 150;
-    const float level_scale_x = 1.85;
-    const float level_scale_y = 1.7;
+    const float level_scale_x = 1.85f;
+    const float level_scale_y = 1.7f;
 
-    int level_screen = 1;
-    Day level1;
-    Night level2;
-    Fog level3;
+    char** Game_grid;
+    RenderWindow window;
 
-    //ostream saving;
+    // Font
+    Font* general_font;
 
+    // Home screen
+    Texture* Home_texture;
+    Sprite* Home_sprite;
+
+    // Level 1 setup
+    Texture* DayTexture;
+
+    // Volumes
+    int sfx_volume;
+    int bg_volume;
+
+    // View & UI
+    View* view;
+    Menu* menu;
+    Event* events;
+
+    // Levels
+    Day* level1;
+    Night* level2;
+    Fog* level3;
+
+    PLANTS allPlants;
+
+    int level_screen;
+    bool isPaused;
 
 public:
+    Game();
 
-    int sfx_volume = 50;
+    // Getters
+    Menu* getMenu();
+    RenderWindow& getWindow();
+    Sprite& getHomeSprite();
+    View& getView();
+    int& getsfx_Volume();
+    int& getbg_volume();
 
-    Game()
+    // Functions
+    void createGameGrid();
+    void runWindowEvents();
+    void initializeGameGrid();
+    void createWindow();
+    void drawGame();
+
+    ~Game();
+};
+
+inline Game::Game()
+{
+    Game_grid = nullptr;
+    level_screen = 1;
+    isPaused = false;
+
+    // Font
+    general_font = new Font();
+    general_font->loadFromFile("Data/Fonts/Scary Zombie.ttf");
+
+    // Home Screen
+    Home_texture = new Texture();
+    Home_sprite = new Sprite();
+    Home_texture->loadFromFile("Data/backgrounds/menu.png");
+    Home_sprite->setTexture(*Home_texture);
+    Home_sprite->setPosition(0, 0);
+
+    // Level setup
+    DayTexture = new Texture();
+    DayTexture->loadFromFile("Data/backgrounds/level1.png");
+    level1 = new Day();
+    level2 = new Night();
+    level3 = new Fog();
+
+    // Volumes
+    sfx_volume = 50;
+    bg_volume = 50;
+
+    // View
+    view = new View(FloatRect(0, 0, 1920, 1080));
+    window.setView(*view);
+
+    menu = new Menu();
+    events = new Event();
+}
+
+inline Menu* Game::getMenu()
+{
+    return menu;
+}
+
+inline RenderWindow& Game::getWindow()
+{
+    return window;
+}
+
+inline Sprite& Game::getHomeSprite()
+{
+    return *Home_sprite;
+}
+
+inline View& Game::getView()
+{
+    return *view;
+}
+
+inline int& Game::getsfx_Volume()
+{
+    return sfx_volume;
+}
+
+inline int& Game::getbg_volume()
+{
+    return bg_volume;
+}
+
+inline void Game::createGameGrid()
+{
+    Game_grid = new char* [5];
+    for (int i = 0; i < 5; i += 1)
     {
-        general_font.loadFromFile("Data/Misc/font_main.otf"); 
-        Game_grid = new char* [5];
-        for (int i = 0; i < 5; i += 1)
+        Game_grid[i] = new char[9];
+    }
+}
+
+inline void Game::initializeGameGrid()
+{
+    for (int i = 0; i < 5; i += 1)
+    {
+        for (int j = 0; j < 9; j += 1)
         {
-            Game_grid[i] = new char[9];
+            Game_grid[i][j] = 'Z';
+        }
+    }
+}
+
+inline void Game::createWindow()
+{
+    window.create(VideoMode(1920, 1080), "Plants VS Zombies", Style::Fullscreen);
+}
+
+inline void Game::runWindowEvents()
+{
+    while (window.pollEvent(*events))
+    {
+        if (events->type == Event::Closed)
+        {
+            window.close();
         }
 
-        int count = 0;
+        if (events->type == Event::KeyPressed)
+        {
+            if (events->key.code == Keyboard::Escape)
+            {
+                window.close();
+            }
+            else if (menu->getWindow() == 1 && events->key.code == Keyboard::Enter)
+            {
+                menu->setWindow(2);
+            }
+            else if (menu->getWindow() == 9)
+            {
+                // Non-blocking pause toggle: Z to pause, X to resume
+                if (events->key.code == Keyboard::Z)
+                {
+                    isPaused = true;
+                }
+                else if (events->key.code == Keyboard::X)
+                {
+                    isPaused = false;
+                }
+            }
+        }
 
+        if (menu->getWindow() == 6)
+        {
+            menu->scrollingInstructions(*view, window, *events, *Home_sprite);
+        }
+        if (menu->getWindow() == 7)
+        {
+            menu->scrollingCredits(*view, window, *events, *Home_sprite);
+        }
+    }
+}
+
+inline void Game::drawGame()
+{
+    if (getMenu()->getWindow() != 9)
+    {
+        level1->getClock().restart();
+        level2->getClock().restart();
+        level3->getClock().restart();
+    }
+
+    // New Game
+    if (getMenu()->getWindow() == 3)
+    {
         for (int i = 0; i < 5; i += 1)
         {
             for (int j = 0; j < 9; j += 1)
             {
                 Game_grid[i][j] = 'Z';
-                count += 1;
             }
         }
 
-
+        level_screen = 1;
+        isPaused = false;
+        getMenu()->getWindow() = 9;
     }
 
-
-    void main_game(RenderWindow& window)
+    // Continue (Load saved progress from Text.txt)
+    if (getMenu()->getWindow() == 4)
     {
-    
-        Event events;
-        while (window.isOpen())
+        string saveData;
+        ifstream loading("Text.txt");
+        if (loading.is_open() && (loading >> saveData) && saveData.size() >= 46)
         {
-
-            while (window.pollEvent(events))
+            int count = 0;
+            for (int i = 0; i < 5; i += 1)
             {
-
-                if (Keyboard::isKeyPressed(Keyboard::Escape))
-                    window.close();
-
-
-                //pause system
-                if (Keyboard::isKeyPressed(Keyboard::Z))
+                for (int j = 0; j < 9; j += 1)
                 {
-                    while (1)
-                    {
-                        if (Keyboard::isKeyPressed(Keyboard::X))
-                            break;
-                    }
+                    Game_grid[i][j] = saveData.at(count);
+                    count += 1;
                 }
-
             }
 
-            ////////////////////////////////////////////////////////////////////////////////////////////////////////////////////
-            ////////////////////////////////////////////////////////////////////////////////////////////////////////////////////
-
-            window.clear();
-
-
-
-            if (level_screen == 1)
-            {
-                level1.draw_level(window, grid_start_point_x, grid_start_point_y, grid_block_size_x, grid_block_size_y, level_scale_x, level_scale_y, Game_grid, sfx_volume, allPlants, level_screen);
-                level1.level_collision_function(sfx_volume, allPlants);
-                level1.draw_plants(window, level_scale_x, level_scale_y, grid_block_size_x, grid_block_size_y, grid_start_point_x, grid_start_point_y, Game_grid, sfx_volume, allPlants);
-                level1.placement(window, grid_start_point_x, grid_block_size_x, level_scale_x, grid_start_point_y, grid_block_size_y, level_scale_y, Game_grid, sfx_volume, allPlants);
-            }
-            else if (level_screen == 2)
-            {
-                level2.draw_level(window, grid_start_point_x, grid_start_point_y, grid_block_size_x, grid_block_size_y, level_scale_x, level_scale_y, Game_grid, sfx_volume, allPlants,level_screen);
-                level2.level_collision_function(sfx_volume, allPlants);
-                level2.draw_plants(window, level_scale_x, level_scale_y, grid_block_size_x, grid_block_size_y, grid_start_point_x, grid_start_point_y, Game_grid, sfx_volume, allPlants);
-                level2.placement(window, grid_start_point_x, grid_block_size_x, level_scale_x, grid_start_point_y, grid_block_size_y, level_scale_y, Game_grid, sfx_volume, allPlants);
-            }
-            else if (level_screen == 3)
-            {
-                level3.draw_level(window, grid_start_point_x, grid_start_point_y, grid_block_size_x, grid_block_size_y, level_scale_x, level_scale_y, Game_grid, sfx_volume, allPlants, level_screen);
-                level3.level_collision_function(sfx_volume, allPlants);
-                level3.draw_plants(window, level_scale_x, level_scale_y, grid_block_size_x, grid_block_size_y, grid_start_point_x, grid_start_point_y, Game_grid, sfx_volume, allPlants);
-                level3.placement(window, grid_start_point_x, grid_block_size_x, level_scale_x, grid_start_point_y, grid_block_size_y, level_scale_y, Game_grid, sfx_volume, allPlants);
-            }
-
-
-
-            window.display();
+            int savedLevel = saveData.at(45) - '0';
+            level_screen = (savedLevel >= 1 && savedLevel <= 3) ? savedLevel : 1;
         }
-    
+        else
+        {
+            // Fallback cleanly to Level 1 if no valid save exists yet
+            initializeGameGrid();
+            level_screen = 1;
+        }
+
+        isPaused = false;
+        getMenu()->getWindow() = 9;
     }
 
-
-    ~Game()
+    // Active Gameplay
+    if (getMenu()->getWindow() == 9 && !isPaused)
     {
-       for (int i = 0; i < 9; i += 1)
-           delete[]Game_grid[i];
-
-        delete[]Game_grid;
-
+        if (level_screen == 1)
+        {
+            level1->draw_level(window, grid_start_point_x, grid_start_point_y, grid_block_size_x, grid_block_size_y, level_scale_x, level_scale_y, Game_grid, sfx_volume, allPlants, level_screen);
+            level1->level_collision_function(sfx_volume, allPlants);
+            level1->draw_plants(window, level_scale_x, level_scale_y, grid_block_size_x, grid_block_size_y, grid_start_point_x, grid_start_point_y, Game_grid, sfx_volume, allPlants);
+            level1->placement(window, grid_start_point_x, grid_block_size_x, level_scale_x, grid_start_point_y, grid_block_size_y, level_scale_y, Game_grid, sfx_volume, allPlants);
+        }
+        else if (level_screen == 2)
+        {
+            level2->draw_level(window, grid_start_point_x, grid_start_point_y, grid_block_size_x, grid_block_size_y, level_scale_x, level_scale_y, Game_grid, sfx_volume, allPlants, level_screen);
+            level2->level_collision_function(sfx_volume, allPlants);
+            level2->draw_plants(window, level_scale_x, level_scale_y, grid_block_size_x, grid_block_size_y, grid_start_point_x, grid_start_point_y, Game_grid, sfx_volume, allPlants);
+            level2->placement(window, grid_start_point_x, grid_block_size_x, level_scale_x, grid_start_point_y, grid_block_size_y, level_scale_y, Game_grid, sfx_volume, allPlants);
+        }
+        else if (level_screen == 3)
+        {
+            level3->draw_level(window, grid_start_point_x, grid_start_point_y, grid_block_size_x, grid_block_size_y, level_scale_x, level_scale_y, Game_grid, sfx_volume, allPlants, level_screen);
+            level3->level_collision_function(sfx_volume, allPlants);
+            level3->draw_plants(window, level_scale_x, level_scale_y, grid_block_size_x, grid_block_size_y, grid_start_point_x, grid_start_point_y, Game_grid, sfx_volume, allPlants);
+            level3->placement(window, grid_start_point_x, grid_block_size_x, level_scale_x, grid_start_point_y, grid_block_size_y, level_scale_y, Game_grid, sfx_volume, allPlants);
+        }
     }
+}
 
-};
+inline Game::~Game()
+{
+    delete general_font;
+
+    delete Home_texture;
+    delete Home_sprite;
+
+    delete DayTexture;
+    delete level1;
+    delete level2;
+    delete level3;
+
+    delete view;
+    delete menu;
+    delete events;
+
+    if (Game_grid != nullptr)
+    {
+        for (int i = 0; i < 5; i += 1)
+            delete[] Game_grid[i];
+        delete[] Game_grid;
+    }
+}
