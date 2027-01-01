@@ -76,7 +76,7 @@ public:
 
 	Day()
 	{
-		DayTexture.loadFromFile("Data/backgrounds/level1.png");
+		DayTexture.loadFromFile("assets/backgrounds/level1.png");
 
 		heartBool[0] = true;
 		heartBool[1] = true;
@@ -94,10 +94,10 @@ public:
 		/////////////////////////////////////////
 
 
-		placeBuff.loadFromFile("Data/Sounds/planted.ogg");
+		placeBuff.loadFromFile("assets/Sounds/planted.ogg");
 		placeSFX.setBuffer(placeBuff);
 
-		packBuff.loadFromFile("Data/Sounds/packet.ogg");
+		packBuff.loadFromFile("assets/Sounds/packet.ogg");
 		packSFX.setBuffer(packBuff);
 
 
@@ -106,6 +106,11 @@ public:
 	Clock& getClock()
 	{
 		return clock;
+	}
+
+	bool isStarted() const
+	{
+		return lev_roster.LETS_GOOOO;
 	}
 
 	void draw_level(RenderWindow& window, const int& grid_start_point_x, const int& grid_start_point_y, const int& grid_block_size_x, const int& grid_block_size_y, const float& level_scale_x, const float& level_scale_y, char** Game_grid, int& sfx_volume, PLANTS& allPlants, int& level_screens)
@@ -234,7 +239,7 @@ public:
 				if (clock.getElapsedTime().asSeconds() >= 5)
 				{
 					level_screens = 2;
-					ofstream output("Text.txt");
+					ofstream output("savegame.dat");
 
 					int count = 0;
 					for (int i = 0; i < 5; i += 1)
@@ -1016,7 +1021,7 @@ public:
 
 	Night()
 	{
-		DayTexture.loadFromFile("Data/backgrounds/level2.png");
+		DayTexture.loadFromFile("assets/backgrounds/level2.png");
 
 		heartBool[0] = true;
 		heartBool[1] = true;
@@ -1030,10 +1035,10 @@ public:
 		/////////////////////////////////////////
 
 
-		placeBuff.loadFromFile("Data/Sounds/planted.ogg");
+		placeBuff.loadFromFile("assets/Sounds/planted.ogg");
 		placeSFX.setBuffer(placeBuff);
 
-		packBuff.loadFromFile("Data/Sounds/packet.ogg");
+		packBuff.loadFromFile("assets/Sounds/packet.ogg");
 		packSFX.setBuffer(packBuff);
 
 	}
@@ -1041,6 +1046,11 @@ public:
 	Clock& getClock()
 	{
 		return clock;
+	}
+
+	bool isStarted() const
+	{
+		return lev_roster.LETS_GOOOO;
 	}
 
 	void draw_level(RenderWindow& window, const int& grid_start_point_x, const int& grid_start_point_y, const int& grid_block_size_x, const int& grid_block_size_y, const float& level_scale_x, const float& level_scale_y, char** Game_grid, int& sfx_volume, PLANTS& allPlants, int& level_screens)
@@ -1172,7 +1182,7 @@ public:
 				if (clock.getElapsedTime().asSeconds() >= 5)
 				{
 					level_screens = 3;
-					ofstream output("Text.txt");
+					ofstream output("savegame.dat");
 
 					int count = 0;
 					for (int i = 0; i < 5; i += 1)
@@ -2035,8 +2045,8 @@ public:
 
 	Fog()
 	{
-		DayTexture.loadFromFile("Data/backgrounds/level2.png");
-		fogTexture.loadFromFile("Data/Accessories/fog.png");
+		DayTexture.loadFromFile("assets/backgrounds/level2.png");
+		fogTexture.loadFromFile("assets/Accessories/fog.png");
 		fog.setTexture(fogTexture);
 		fog.setPosition(1050, 30);
 		fog.setScale(1.3, 2.58);
@@ -2061,10 +2071,10 @@ public:
 		/////////////////////////////////////////
 
 
-		placeBuff.loadFromFile("Data/Sounds/planted.ogg");
+		placeBuff.loadFromFile("assets/Sounds/planted.ogg");
 		placeSFX.setBuffer(placeBuff);
 
-		packBuff.loadFromFile("Data/Sounds/packet.ogg");
+		packBuff.loadFromFile("assets/Sounds/packet.ogg");
 		packSFX.setBuffer(packBuff);
 
 	}
@@ -2072,6 +2082,11 @@ public:
 	Clock& getClock()
 	{
 		return clock;
+	}
+
+	bool isStarted() const
+	{
+		return lev_roster.LETS_GOOOO;
 	}
 
 	void draw_level(RenderWindow& window, const int& grid_start_point_x, const int& grid_start_point_y, const int& grid_block_size_x, const int& grid_block_size_y, const float& level_scale_x, const float& level_scale_y, char** Game_grid, int& sfx_volume, PLANTS& allPlants, int& level_screens)

@@ -24,6 +24,7 @@
     <ClInclude Include="Game.h" />
     <ClInclude Include="levels.h" />
     <ClInclude Include="Menu.h" />
+    <ClInclude Include="PauseMenu.h" />
     <ClInclude Include="plants.h" />
     <ClInclude Include="SoundManager.h" />
     <ClInclude Include="Zombies.h" />

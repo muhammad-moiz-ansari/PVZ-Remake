@@ -26,7 +26,7 @@ public:
 
 	Sun()
 	{
-		sunTexture.loadFromFile("Data/Accessories/sun.png");
+		sunTexture.loadFromFile("assets/Accessories/sun.png");
 		sunSprite[0].setTextureRect(IntRect(0, 0, 26, 26));
 		sunSprite[1].setTextureRect(IntRect(26, 0, 26, 26));
 		sunSprite[0].setTexture(sunTexture);
@@ -34,10 +34,10 @@ public:
 		sunSprite[0].setScale(3, 3);
 		sunSprite[1].setScale(3, 3);
 
-		sunBuff.loadFromFile("Data/Sounds/sun.ogg");
+		sunBuff.loadFromFile("assets/Sounds/sun.ogg");
 		sunSFX.setBuffer(sunBuff);
 
-		font_main.loadFromFile("Data/Fonts/font_main.otf");
+		font_main.loadFromFile("assets/Fonts/font_main.otf");
 
 
 		sun_count_text.setFont(font_main);
@@ -47,7 +47,7 @@ public:
 		sun_count_text.setCharacterSize(50);
 		sun_count_text.setPosition(100, 100);
 
-		text_box_texture.loadFromFile("Data/Accessories/text_box.png");
+		text_box_texture.loadFromFile("assets/Accessories/text_box.png");
 		text_box_sprite.setTexture(text_box_texture);
 		text_box_sprite.setPosition(80, 70);
 		text_box_sprite.setScale(0.3, 0.5);
@@ -176,12 +176,12 @@ public:
 
 	Roster()
 	{
-		RosterTex.loadFromFile("Data/Accessories/box.png");
+		RosterTex.loadFromFile("assets/Accessories/box.png");
 		RosterSprite.setTexture(RosterTex);
 		RosterSprite.setScale(1.3, 1.3);
 		RosterSprite.setPosition(posX, posY);
 
-		buttonTexture.loadFromFile("Data/Accessories/GO.png");
+		buttonTexture.loadFromFile("assets/Accessories/GO.png");
 		button.setTexture(buttonTexture);
 		button.setScale(3, 3);
 		button.setPosition(1400, 900);
@@ -256,7 +256,7 @@ public:
 
 	Ghost_block()
 	{
-		Ghost_texture.loadFromFile("Data/backgrounds/ghost_block.png");
+		Ghost_texture.loadFromFile("assets/backgrounds/ghost_block.png");
 		block.setTexture(Ghost_texture);
 		block.setScale(scale_x, scale_y);
 	}
@@ -315,14 +315,14 @@ public:
 	Shovel()
 	{
 		//load new texture
-		T_gb.loadFromFile("Data/backgrounds/shovel_block.png");
+		T_gb.loadFromFile("assets/backgrounds/shovel_block.png");
 		gb.gb_set_Tex(T_gb);
-		shovelTexture.loadFromFile("Data/Accessories/shovel.png");
+		shovelTexture.loadFromFile("assets/Accessories/shovel.png");
 		shovelSprite.setTexture(shovelTexture);
 		shovelSprite.setScale(0.15, 0.15);
 		shovelSprite.setPosition(300, 900);
 
-		shBuff.loadFromFile("Data/Sounds/shovel.ogg");
+		shBuff.loadFromFile("assets/Sounds/shovel.ogg");
 		shSFX.setBuffer(shBuff);
 
 
@@ -489,7 +489,7 @@ public:
 
 	Mower()
 	{
-		mow_tex.loadFromFile("Data/Accessories/mow.png");
+		mow_tex.loadFromFile("assets/Accessories/mow.png");
 		mow = new Sprite[no_of_sprites];
 
 
@@ -514,7 +514,7 @@ public:
 				break;
 		}
 
-		mowBuff.loadFromFile("Data/Sounds/mow.ogg");
+		mowBuff.loadFromFile("assets/Sounds/mow.ogg");
 		mowSFX.setBuffer(mowBuff);
 
 	}
@@ -590,9 +590,9 @@ class Wave
 public:
 	Wave()
 	{
-		w1T.loadFromFile("Data/Accessories/w1.png");
-		w2T.loadFromFile("Data/Accessories/w2.png");
-		w3T.loadFromFile("Data/Accessories/w3.png");
+		w1T.loadFromFile("assets/Accessories/w1.png");
+		w2T.loadFromFile("assets/Accessories/w2.png");
+		w3T.loadFromFile("assets/Accessories/w3.png");
 
 		w1.setTexture(w1T);
 		w2.setTexture(w2T);
@@ -606,10 +606,10 @@ public:
 		w2.setPosition(680, 400);
 		w3.setPosition(680, 400);
 
-		approachBuff.loadFromFile("Data/Sounds/OoOoOo.ogg");
+		approachBuff.loadFromFile("assets/Sounds/OoOoOo.ogg");
 		approach.setBuffer(approachBuff);
 
-		winBuff.loadFromFile("Data/Sounds/win.ogg");
+		winBuff.loadFromFile("assets/Sounds/win.ogg");
 		win.setBuffer(winBuff);
 
 	}
@@ -662,7 +662,7 @@ class hearts
 public:
 	hearts()
 	{
-		heartTex.loadFromFile("Data/Accessories/heart.png");
+		heartTex.loadFromFile("assets/Accessories/heart.png");
 		heart[0].setTexture(heartTex);
 		heart[1].setTexture(heartTex);
 		heart[0].setScale(0.6, 0.6);
@@ -698,7 +698,7 @@ public:
 
 	GameOver()
 	{
-		over.loadFromFile("Data/Accessories/game_over.png");
+		over.loadFromFile("assets/Accessories/game_over.png");
 		overSprite[0].setTexture(over);
 		overSprite[1].setTexture(over);
 		overSprite[0].setTextureRect(IntRect(0, 0, 190, 91));

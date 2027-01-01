@@ -1,4 +1,4 @@
-﻿#pragma once
+#pragma once
 using namespace sf;
 
 
@@ -96,7 +96,7 @@ public:
 	{
 
 		/////////////////////////
-		walkTex.loadFromFile("Data/Zombies/basic_walk.png");
+		walkTex.loadFromFile("assets/Zombies/basic_walk.png");
 
 		walk = new Sprite[walk_sprites];
 
@@ -119,7 +119,7 @@ public:
 
 		//////////////////////////////////////////////
 
-		walkTex_2.loadFromFile("Data/Zombies/basic_walk2.png");
+		walkTex_2.loadFromFile("assets/Zombies/basic_walk2.png");
 
 		walk_2 = new Sprite[walk_sprites];
 
@@ -141,13 +141,13 @@ public:
 		}
 
 
-		headTex.loadFromFile("Data/Zombies/basic_head.png");
+		headTex.loadFromFile("assets/Zombies/basic_head.png");
 		head.setTexture(headTex);
 		head.setScale(zombie_scale, zombie_scale);
 
 		//////////////////////////////////////////////////////////////
 
-		eatTex.loadFromFile("Data/Zombies/eat.png");
+		eatTex.loadFromFile("assets/Zombies/eat.png");
 
 		eat = new Sprite[walk_sprites];
 
@@ -170,7 +170,7 @@ public:
 
 		//////////////////////////////////////////////////////////////
 
-		eatTex_2.loadFromFile("Data/Zombies/eat2.png");
+		eatTex_2.loadFromFile("assets/Zombies/eat2.png");
 
 		eat_2 = new Sprite[walk_sprites];
 
@@ -193,7 +193,7 @@ public:
 
 		//////////////////////////////////////////////////////////////
 
-		noHeadTex.loadFromFile("Data/Zombies/headless.png");
+		noHeadTex.loadFromFile("assets/Zombies/headless.png");
 
 		noHead = new Sprite[9];
 
@@ -214,7 +214,7 @@ public:
 			}
 		}
 
-		burnTexture.loadFromFile("Data/Zombies/burn.png");
+		burnTexture.loadFromFile("assets/Zombies/burn.png");
 		burnSprites[0].setTextureRect(IntRect(0, 0, 29, 49));
 		burnSprites[1].setTextureRect(IntRect(29, 0, 29, 49));
 		burnSprites[0].setTexture(burnTexture);
@@ -226,25 +226,25 @@ public:
 
 		///////////////////////////////////////////////////////////////
 
-		hitBuff.loadFromFile("Data/Sounds/peaHit.ogg");
+		hitBuff.loadFromFile("assets/Sounds/peaHit.ogg");
 		hitSFX.setBuffer(hitBuff);
 
-		deadBuff.loadFromFile("Data/Sounds/death.ogg");
+		deadBuff.loadFromFile("assets/Sounds/death.ogg");
 		deadSFX.setBuffer(deadBuff);
 
-		eatBuff.loadFromFile("Data/Sounds/eat.ogg");
+		eatBuff.loadFromFile("assets/Sounds/eat.ogg");
 		eatSFX.setBuffer(eatBuff);
 
-		voiceBuff[0].loadFromFile("Data/Sounds/voice1.ogg");
+		voiceBuff[0].loadFromFile("assets/Sounds/voice1.ogg");
 		voiceSFX[0].setBuffer(voiceBuff[0]);
 
-		voiceBuff[1].loadFromFile("Data/Sounds/voice2.ogg");
+		voiceBuff[1].loadFromFile("assets/Sounds/voice2.ogg");
 		voiceSFX[1].setBuffer(voiceBuff[1]);
 
-		voiceBuff[2].loadFromFile("Data/Sounds/voice3.ogg");
+		voiceBuff[2].loadFromFile("assets/Sounds/voice3.ogg");
 		voiceSFX[2].setBuffer(voiceBuff[2]);
 
-		voiceBuff[3].loadFromFile("Data/Sounds/voice4.ogg");
+		voiceBuff[3].loadFromFile("assets/Sounds/voice4.ogg");
 		voiceSFX[3].setBuffer(voiceBuff[3]);
 
 	}
@@ -543,7 +543,7 @@ public:
 
 		/////////////////////////
 
-		walkTex.loadFromFile("Data/Zombies/walkF.png");
+		walkTex.loadFromFile("assets/Zombies/walkF.png");
 
 		walk = new Sprite[walk_sprites];
 
@@ -566,7 +566,7 @@ public:
 
 		//////////////////////////////////////////////
 
-		walkTex_2.loadFromFile("Data/Zombies/walk2F.png");
+		walkTex_2.loadFromFile("assets/Zombies/walk2F.png");
 
 		walk_2 = new Sprite[walk_sprites];
 
@@ -588,18 +588,18 @@ public:
 		}
 
 
-		headTex.loadFromFile("Data/Zombies/basic_head.png");
+		headTex.loadFromFile("assets/Zombies/basic_head.png");
 		head.setTexture(headTex);
 		head.setScale(-1 * zombie_scale, zombie_scale);
 
-		jumpTex.loadFromFile("Data/Zombies/jumpF.png");
+		jumpTex.loadFromFile("assets/Zombies/jumpF.png");
 		jump.setTexture(jumpTex);
 		jump.setScale(zombie_scale, zombie_scale);
 
 
 		//////////////////////////////////////////////////////////////
 
-		eatTex.loadFromFile("Data/Zombies/eatF.png");
+		eatTex.loadFromFile("assets/Zombies/eatF.png");
 
 		eat = new Sprite[eat_sprites];
 
@@ -622,7 +622,7 @@ public:
 
 		//////////////////////////////////////////////////////////////
 
-		eatTex_2.loadFromFile("Data/Zombies/eat2F.png");
+		eatTex_2.loadFromFile("assets/Zombies/eat2F.png");
 
 		eat_2 = new Sprite[eat_sprites];
 
@@ -645,7 +645,7 @@ public:
 
 		//////////////////////////////////////////////////////////////
 
-		noHeadTex.loadFromFile("Data/Zombies/headlessF.png");
+		noHeadTex.loadFromFile("assets/Zombies/headlessF.png");
 
 		noHead = new Sprite[7];
 
@@ -667,7 +667,7 @@ public:
 		}
 
 
-		burnTexture.loadFromFile("Data/Zombies/burn.png");
+		burnTexture.loadFromFile("assets/Zombies/burn.png");
 		burnSprites[0].setTextureRect(IntRect(0, 0, 29, 49));
 		burnSprites[1].setTextureRect(IntRect(29, 0, 29, 49));
 		burnSprites[0].setTexture(burnTexture);
@@ -679,25 +679,25 @@ public:
 
 		///////////////////////////////////////////////////////////////
 
-		hitBuff.loadFromFile("Data/Sounds/peaHit.ogg");
+		hitBuff.loadFromFile("assets/Sounds/peaHit.ogg");
 		hitSFX.setBuffer(hitBuff);
 
-		deadBuff.loadFromFile("Data/Sounds/death.ogg");
+		deadBuff.loadFromFile("assets/Sounds/death.ogg");
 		deadSFX.setBuffer(deadBuff);
 
-		eatBuff.loadFromFile("Data/Sounds/eat.ogg");
+		eatBuff.loadFromFile("assets/Sounds/eat.ogg");
 		eatSFX.setBuffer(eatBuff);
 
-		voiceBuff[0].loadFromFile("Data/Sounds/voice1.ogg");
+		voiceBuff[0].loadFromFile("assets/Sounds/voice1.ogg");
 		voiceSFX[0].setBuffer(voiceBuff[0]);
 
-		voiceBuff[1].loadFromFile("Data/Sounds/voice2.ogg");
+		voiceBuff[1].loadFromFile("assets/Sounds/voice2.ogg");
 		voiceSFX[1].setBuffer(voiceBuff[1]);
 
-		voiceBuff[2].loadFromFile("Data/Sounds/voice3.ogg");
+		voiceBuff[2].loadFromFile("assets/Sounds/voice3.ogg");
 		voiceSFX[2].setBuffer(voiceBuff[2]);
 
-		voiceBuff[3].loadFromFile("Data/Sounds/voice4.ogg");
+		voiceBuff[3].loadFromFile("assets/Sounds/voice4.ogg");
 		voiceSFX[3].setBuffer(voiceBuff[3]);
 
 	}
@@ -987,7 +987,7 @@ public:
 	{
 
 		/////////////////////////
-		walkTex.loadFromFile("Data/Zombies/fly.png");
+		walkTex.loadFromFile("assets/Zombies/fly.png");
 
 		walk = new Sprite[walk_sprites];
 
@@ -1009,7 +1009,7 @@ public:
 		}
 
 
-		burnTexture.loadFromFile("Data/Zombies/burn.png");
+		burnTexture.loadFromFile("assets/Zombies/burn.png");
 		burnSprites[0].setTextureRect(IntRect(0, 0, 29, 49));
 		burnSprites[1].setTextureRect(IntRect(29, 0, 29, 49));
 		burnSprites[0].setTexture(burnTexture);
@@ -1021,25 +1021,25 @@ public:
 
 		///////////////////////////////////////////////////////////////
 
-		hitBuff.loadFromFile("Data/Sounds/peaHit.ogg");
+		hitBuff.loadFromFile("assets/Sounds/peaHit.ogg");
 		hitSFX.setBuffer(hitBuff);
 
-		deadBuff.loadFromFile("Data/Sounds/death.ogg");
+		deadBuff.loadFromFile("assets/Sounds/death.ogg");
 		deadSFX.setBuffer(deadBuff);
 
-		eatBuff.loadFromFile("Data/Sounds/eat.ogg");
+		eatBuff.loadFromFile("assets/Sounds/eat.ogg");
 		eatSFX.setBuffer(eatBuff);
 
-		voiceBuff[0].loadFromFile("Data/Sounds/voice1.ogg");
+		voiceBuff[0].loadFromFile("assets/Sounds/voice1.ogg");
 		voiceSFX[0].setBuffer(voiceBuff[0]);
 
-		voiceBuff[1].loadFromFile("Data/Sounds/voice2.ogg");
+		voiceBuff[1].loadFromFile("assets/Sounds/voice2.ogg");
 		voiceSFX[1].setBuffer(voiceBuff[1]);
 
-		voiceBuff[2].loadFromFile("Data/Sounds/voice3.ogg");
+		voiceBuff[2].loadFromFile("assets/Sounds/voice3.ogg");
 		voiceSFX[2].setBuffer(voiceBuff[2]);
 
-		voiceBuff[3].loadFromFile("Data/Sounds/voice4.ogg");
+		voiceBuff[3].loadFromFile("assets/Sounds/voice4.ogg");
 		voiceSFX[3].setBuffer(voiceBuff[3]);
 
 	}
@@ -1185,15 +1185,15 @@ public:
 
 		nohead_sprites = 14;
 
-		walkTex.loadFromFile("Data/Zombies/backup_dancer_walk.png");
-		walkTex_2.loadFromFile("Data/Zombies/backup_dancer_walk2.png");
-		headTex.loadFromFile("Data/Zombies/backup_dancer_head.png");
-		eatTex.loadFromFile("Data/Zombies/backup_dancer_eat.png");
-		eatTex_2.loadFromFile("Data/Zombies/backup_dancer_eat2.png");
-		noHeadTex.loadFromFile("Data/Zombies/backup_dancer_headless.png");
-		spawnTex.loadFromFile("Data/Zombies/backup_dancer_spawn.png");
-		idleTex.loadFromFile("Data/Zombies/backup_dancer_idle.png");
-		idleTex_2.loadFromFile("Data/Zombies/backup_dancer_idle2.png");
+		walkTex.loadFromFile("assets/Zombies/backup_dancer_walk.png");
+		walkTex_2.loadFromFile("assets/Zombies/backup_dancer_walk2.png");
+		headTex.loadFromFile("assets/Zombies/backup_dancer_head.png");
+		eatTex.loadFromFile("assets/Zombies/backup_dancer_eat.png");
+		eatTex_2.loadFromFile("assets/Zombies/backup_dancer_eat2.png");
+		noHeadTex.loadFromFile("assets/Zombies/backup_dancer_headless.png");
+		spawnTex.loadFromFile("assets/Zombies/backup_dancer_spawn.png");
+		idleTex.loadFromFile("assets/Zombies/backup_dancer_idle.png");
+		idleTex_2.loadFromFile("assets/Zombies/backup_dancer_idle2.png");
 
 		rebuildSpriteSheet(walk, walk_sprites, walkTex, walk_height, walk_rows, walk_width_1, walk_cols, zombie_scale);
 		rebuildSpriteSheet(walk_2, walk_sprites, walkTex_2, walk_height, walk_rows, walk_width_2, walk_cols, zombie_scale);
@@ -1446,14 +1446,14 @@ public:
 
 		nohead_sprites = 14;
 
-		walkTex.loadFromFile("Data/Zombies/dancing_walk.png");
-		walkTex_2.loadFromFile("Data/Zombies/dancing_walk2.png");
-		headTex.loadFromFile("Data/Zombies/dancing_head.png");
-		eatTex.loadFromFile("Data/Zombies/dancing_eat.png");
-		eatTex_2.loadFromFile("Data/Zombies/dancing_eat2.png");
-		noHeadTex.loadFromFile("Data/Zombies/dancing_headless.png");
-		idleTex.loadFromFile("Data/Zombies/dancing_idle.png");
-		idleTex_2.loadFromFile("Data/Zombies/dancing_idle2.png");
+		walkTex.loadFromFile("assets/Zombies/dancing_walk.png");
+		walkTex_2.loadFromFile("assets/Zombies/dancing_walk2.png");
+		headTex.loadFromFile("assets/Zombies/dancing_head.png");
+		eatTex.loadFromFile("assets/Zombies/dancing_eat.png");
+		eatTex_2.loadFromFile("assets/Zombies/dancing_eat2.png");
+		noHeadTex.loadFromFile("assets/Zombies/dancing_headless.png");
+		idleTex.loadFromFile("assets/Zombies/dancing_idle.png");
+		idleTex_2.loadFromFile("assets/Zombies/dancing_idle2.png");
 
 		rebuildSpriteSheet(walk, walk_sprites, walkTex, walk_height, walk_rows, walk_width_1, walk_cols, zombie_scale);
 		rebuildSpriteSheet(walk_2, walk_sprites, walkTex_2, walk_height, walk_rows, walk_width_2, walk_cols, zombie_scale);

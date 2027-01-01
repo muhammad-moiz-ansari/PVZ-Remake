@@ -18,7 +18,7 @@ public:
 	Recharge_animation()
 	{
 		int n = 0;
-		rechargeTex.loadFromFile("Data/Accessories/recharge.png");
+		rechargeTex.loadFromFile("assets/Accessories/recharge.png");
 		rechargeSprites = new Sprite[total];
 
 		int y_factor = height / rows;
@@ -78,7 +78,7 @@ public:
 	{
 		pea_packet = new Sprite[3];
 
-		packetTexture.loadFromFile("Data/Plants/PeaPacket.png");
+		packetTexture.loadFromFile("assets/Plants/PeaPacket.png");
 		pea_packet[1].setTextureRect(IntRect(0, 0, 25, 22));
 		pea_packet[0].setTextureRect(IntRect(25, 0, 25, 22));
 		pea_packet[2].setTextureRect(IntRect(0, 0, 25, 22));
@@ -213,7 +213,7 @@ public:
 	{
 		sun_packet = new Sprite[3];
 
-		packetTexture.loadFromFile("Data/Plants/sunflower_packet.png");
+		packetTexture.loadFromFile("assets/Plants/sunflower_packet.png");
 		sun_packet[1].setTextureRect(IntRect(0, 0, 25.5, 24));
 		sun_packet[0].setTextureRect(IntRect(26, 0, 25.5, 24));
 		sun_packet[2].setTextureRect(IntRect(0, 0, 25.5, 24));
@@ -347,7 +347,7 @@ public:
 	{
 		pea_packet = new Sprite[3];
 
-		packetTexture.loadFromFile("Data/Plants/pack2.png");
+		packetTexture.loadFromFile("assets/Plants/pack2.png");
 		pea_packet[1].setTextureRect(IntRect(0, 0, 26, 22));
 		pea_packet[0].setTextureRect(IntRect(27, 0, 26, 22));
 		pea_packet[2].setTextureRect(IntRect(0, 0, 26, 22));
@@ -481,7 +481,7 @@ public:
 	{
 		cabbage_packet = new Sprite[3];
 
-		packetTexture.loadFromFile("Data/Plants/cat_pack.png");
+		packetTexture.loadFromFile("assets/Plants/cat_pack.png");
 		cabbage_packet[1].setTextureRect(IntRect(0, 0, 25, 22));
 		cabbage_packet[0].setTextureRect(IntRect(25, 0, 25, 22));
 		cabbage_packet[2].setTextureRect(IntRect(0, 0, 25, 22));
@@ -614,7 +614,7 @@ public:
 	{
 		wall_packet = new Sprite[3];
 
-		packetTexture.loadFromFile("Data/Plants/wall_pack.png");
+		packetTexture.loadFromFile("assets/Plants/wall_pack.png");
 		wall_packet[1].setTextureRect(IntRect(0, 0, 25, 23));
 		wall_packet[0].setTextureRect(IntRect(25, 0, 25, 23));
 		wall_packet[2].setTextureRect(IntRect(0, 0, 25, 23));
@@ -749,7 +749,7 @@ public:
 	{
 		pea_packet = new Sprite[3];
 
-		packetTexture.loadFromFile("Data/Plants/snow_pack.png");
+		packetTexture.loadFromFile("assets/Plants/snow_pack.png");
 		pea_packet[1].setTextureRect(IntRect(0, 0, 26, 21.5));
 		pea_packet[0].setTextureRect(IntRect(28, 0, 26, 21.5));
 		pea_packet[2].setTextureRect(IntRect(0, 0, 26, 21.5));
@@ -882,7 +882,7 @@ public:
 	{
 		pea_packet = new Sprite[3];
 
-		packetTexture.loadFromFile("Data/Plants/fume_pack.png");
+		packetTexture.loadFromFile("assets/Plants/fume_pack.png");
 		pea_packet[1].setTextureRect(IntRect(0, 0, 24, 22.5));
 		pea_packet[0].setTextureRect(IntRect(25, 0, 24, 22.5));
 		pea_packet[2].setTextureRect(IntRect(0, 0, 24, 22.5));
@@ -1016,7 +1016,7 @@ public:
 	{
 		wall_packet = new Sprite[3];
 
-		packetTexture.loadFromFile("Data/Plants/blover_pack.png");
+		packetTexture.loadFromFile("assets/Plants/blover_pack.png");
 		wall_packet[1].setTextureRect(IntRect(0, 0, 25, 23));
 		wall_packet[0].setTextureRect(IntRect(25, 0, 25, 23));
 		wall_packet[2].setTextureRect(IntRect(0, 0, 25, 23));
@@ -1149,7 +1149,7 @@ public:
 	{
 		pea_packet = new Sprite[3];
 
-		packetTexture.loadFromFile("Data/Plants/cherry_pack.png");
+		packetTexture.loadFromFile("assets/Plants/cherry_pack.png");
 		pea_packet[1].setTextureRect(IntRect(0, 0, 25, 25));
 		pea_packet[0].setTextureRect(IntRect(25, 0, 25, 25));
 		pea_packet[2].setTextureRect(IntRect(0, 0, 25, 25));
@@ -1285,13 +1285,13 @@ public:
 	catProjectile()
 	{
 
-		PeaTexture.loadFromFile("Data/Plants/pea_proj.png");
+		PeaTexture.loadFromFile("assets/Plants/pea_proj.png");
 		pea.setTexture(PeaTexture);
 		pea.setScale(4, 4);
 
 		/////////////////
 
-		shootBuff.loadFromFile("Data/Sounds/throw.ogg");
+		shootBuff.loadFromFile("assets/Sounds/throw.ogg");
 		shoot_sfx.setBuffer(shootBuff);
 
 
@@ -1370,13 +1370,13 @@ public:
 	Projectile()
 	{
 
-		PeaTexture.loadFromFile("Data/Plants/pea_proj.png");
+		PeaTexture.loadFromFile("assets/Plants/pea_proj.png");
 		pea.setTexture(PeaTexture);
 		pea.setScale(4, 4);
 
 		/////////////////
 
-		shootBuff.loadFromFile("Data/Sounds/throw.ogg");
+		shootBuff.loadFromFile("assets/Sounds/throw.ogg");
 		shoot_sfx.setBuffer(shootBuff);
 
 
@@ -1476,8 +1476,8 @@ public:
 	{
 
 
-		peashooter_idle_Tex.loadFromFile("Data/Plants/Peashooter_idle.png");
-		peashooter_shoot_Tex.loadFromFile("Data/Plants/Peashooter_shoot.png");
+		peashooter_idle_Tex.loadFromFile("assets/Plants/Peashooter_idle.png");
+		peashooter_shoot_Tex.loadFromFile("assets/Plants/Peashooter_shoot.png");
 
 		Peashooter_idle = new Sprite[peashooter_idle_sprites];
 		Peashooter_shoot = new Sprite[peashooter_shoot_sprites];
@@ -1660,7 +1660,7 @@ public:
 	SunFlower()
 	{
 
-		Sunflower_idle_texture.loadFromFile("Data/Plants/sunflower.png");
+		Sunflower_idle_texture.loadFromFile("assets/Plants/sunflower.png");
 		Sunflower_idle = new Sprite[6];
 
 
@@ -1684,7 +1684,7 @@ public:
 
 		sunSprite = new Sprite[2];
 
-		sunTexture.loadFromFile("Data/Accessories/sun.png");
+		sunTexture.loadFromFile("assets/Accessories/sun.png");
 		sunSprite[0].setTextureRect(IntRect(0, 0, 26, 26));
 		sunSprite[1].setTextureRect(IntRect(26, 0, 26, 26));
 		sunSprite[0].setTexture(sunTexture);
@@ -1692,10 +1692,10 @@ public:
 		sunSprite[0].setScale(3, 3);
 		sunSprite[1].setScale(3, 3);
 
-		sunBuff.loadFromFile("Data/Sounds/sun.ogg");
+		sunBuff.loadFromFile("assets/Sounds/sun.ogg");
 		sunSFX.setBuffer(sunBuff);
 
-		spitBuff.loadFromFile("Data/Sounds/sun_spit.ogg");
+		spitBuff.loadFromFile("assets/Sounds/sun_spit.ogg");
 		spitSFX.setBuffer(spitBuff);
 
 
@@ -1900,8 +1900,8 @@ public:
 
 
 
-		peashooter2_idle_Tex.loadFromFile("Data/Plants/rep.png");
-		peashooter2_shoot_Tex.loadFromFile("Data/Plants/rep_shoot.png");
+		peashooter2_idle_Tex.loadFromFile("assets/Plants/rep.png");
+		peashooter2_shoot_Tex.loadFromFile("assets/Plants/rep_shoot.png");
 
 		Peashooter2_idle = new Sprite[peashooter2_idle_sprites];
 		Peashooter2_shoot = new Sprite[peashooter2_shoot_sprites];
@@ -2097,11 +2097,11 @@ public:
 
 	Cattail()
 	{
-		pea_proj.PeaTexture.loadFromFile("Data/Plants/cat_proj.png");
+		pea_proj.PeaTexture.loadFromFile("assets/Plants/cat_proj.png");
 		pea_proj.pea.setTexture(pea_proj.PeaTexture);
 
-		peashooter_idle_Tex.loadFromFile("Data/Plants/cat.png");
-		peashooter_shoot_Tex.loadFromFile("Data/Plants/cat_throw.png");
+		peashooter_idle_Tex.loadFromFile("assets/Plants/cat.png");
+		peashooter_shoot_Tex.loadFromFile("assets/Plants/cat_throw.png");
 
 		Peashooter_idle = new Sprite[peashooter_idle_sprites];
 		Peashooter_shoot = new Sprite[peashooter_shoot_sprites];
@@ -2273,7 +2273,7 @@ public:
 	{
 
 
-		wallnut_Tex.loadFromFile("Data/Plants/wall.png");
+		wallnut_Tex.loadFromFile("assets/Plants/wall.png");
 
 		wallnuts = new Sprite[15];
 
@@ -2458,10 +2458,10 @@ public:
 
 	snow_peashooter()
 	{
-		snow_proj.PeaTexture.loadFromFile("Data/Plants/snow_proj.png");
+		snow_proj.PeaTexture.loadFromFile("assets/Plants/snow_proj.png");
 
-		snow_peashooter_idle_Tex.loadFromFile("Data/Plants/snow_idle.png");
-		snow_peashooter_shoot_Tex.loadFromFile("Data/Plants/snow_shoot.png");
+		snow_peashooter_idle_Tex.loadFromFile("assets/Plants/snow_idle.png");
+		snow_peashooter_shoot_Tex.loadFromFile("assets/Plants/snow_shoot.png");
 
 		snow_Peashooter_idle = new Sprite[snow_peashooter_idle_sprites];
 		snow_Peashooter_shoot = new Sprite[snow_peashooter_shoot_sprites];
@@ -2654,11 +2654,11 @@ public:
 	FumeShroom()
 	{
 
-		pea_proj.PeaTexture.loadFromFile("Data/Plants/fume_proj.png");
+		pea_proj.PeaTexture.loadFromFile("assets/Plants/fume_proj.png");
 		pea_proj.pea.setTexture(pea_proj.PeaTexture);
 
-		peashooter_idle_Tex.loadFromFile("Data/Plants/fume_idle.png");
-		peashooter_shoot_Tex.loadFromFile("Data/Plants/fume_shoot.png");
+		peashooter_idle_Tex.loadFromFile("assets/Plants/fume_idle.png");
+		peashooter_shoot_Tex.loadFromFile("assets/Plants/fume_shoot.png");
 
 		Peashooter_idle = new Sprite[peashooter_idle_sprites];
 		Peashooter_shoot = new Sprite[peashooter_shoot_sprites];
@@ -2829,8 +2829,8 @@ public:
 	Cherry()
 	{
 
-		c1.loadFromFile("Data/Plants/cherry1.png");
-		c2.loadFromFile("Data/Plants/cherry2.png");
+		c1.loadFromFile("assets/Plants/cherry1.png");
+		c2.loadFromFile("assets/Plants/cherry2.png");
 
 		cherry1 = new Sprite[10];
 
@@ -2870,7 +2870,7 @@ public:
 			if (n == 10)break;
 		}
 
-		expBuff.loadFromFile("Data/Sounds/explosion.ogg");
+		expBuff.loadFromFile("assets/Sounds/explosion.ogg");
 		expSFX.setBuffer(expBuff);
 	}
 
@@ -2948,7 +2948,7 @@ public:
 	Blover()
 	{
 
-		c1.loadFromFile("Data/Plants/clover.png");
+		c1.loadFromFile("assets/Plants/clover.png");
 
 		cherry1 = new Sprite[16];
 
@@ -2971,7 +2971,7 @@ public:
 			if (n == 16)break;
 		}
 
-		expBuff.loadFromFile("Data/Sounds/blover.ogg");
+		expBuff.loadFromFile("assets/Sounds/blover.ogg");
 		expSFX.setBuffer(expBuff);
 	}
 

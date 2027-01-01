@@ -35,7 +35,7 @@ Menu::Menu(float x , float y)
 	MenuText = new Text[1];
 
 	//Loading font
-	font.loadFromFile("Data/Fonts/Dwarven PVZ Font.ttf");
+	font.loadFromFile("assets/Fonts/Dwarven PVZ Font.ttf");
 
 	//Text Initialization
 	for (int i = 0; i < 1; ++i)
@@ -44,8 +44,8 @@ Menu::Menu(float x , float y)
 		MenuText[i].setFillColor(Color::White);
 		MenuText[i].setCharacterSize(charsize);
 	}
-	//Exit Game Text
-	MenuText[0].setString("Press Escape to Exit");
+	//Exit Game Text (removed since Escape pauses in-game instead of quitting)
+	MenuText[0].setString("");
 	MenuText[0].setPosition(charx, chary);
 
 	//Buttons:
@@ -81,12 +81,12 @@ Menu::Menu(float x , float y)
 	line2y = line1y + linegapy;	//840;
 
 	//Loading Buttons
-	buttons_texture[0].loadFromFile("Data/Accessories/buttons/newgame.png");
-	buttons_texture[1].loadFromFile("Data/Accessories/buttons/continue.png");
-	buttons_texture[2].loadFromFile("Data/Accessories/buttons/options.png");
-	buttons_texture[3].loadFromFile("Data/Accessories/buttons/instructions.png");
-	buttons_texture[4].loadFromFile("Data/Accessories/buttons/credits.png");
-	buttons_texture[5].loadFromFile("Data/Accessories/buttons/highscores.png");
+	buttons_texture[0].loadFromFile("assets/Accessories/buttons/newgame.png");
+	buttons_texture[1].loadFromFile("assets/Accessories/buttons/continue.png");
+	buttons_texture[2].loadFromFile("assets/Accessories/buttons/options.png");
+	buttons_texture[3].loadFromFile("assets/Accessories/buttons/instructions.png");
+	buttons_texture[4].loadFromFile("assets/Accessories/buttons/credits.png");
+	buttons_texture[5].loadFromFile("assets/Accessories/buttons/highscores.png");
 
 	for (int i = 0; i < numbuttons; ++i)
 		buttons_sprite[i].setTexture(buttons_texture[i]);
@@ -155,14 +155,14 @@ Menu::Menu(float x , float y)
 	options_backy = optionsy + 567;	//725;
 
 	//Loading buttons and screen
-	options_texture[0].loadFromFile("Data/Accessories/buttons/optionsmenu.png");
-	options_texture[1].loadFromFile("Data/Accessories/buttons/plus.png");
-	options_texture[2].loadFromFile("Data/Accessories/buttons/plus.png");
-	options_texture[3].loadFromFile("Data/Accessories/buttons/minus.png");
-	options_texture[4].loadFromFile("Data/Accessories/buttons/minus.png");
-	options_texture[5].loadFromFile("Data/Accessories/buttons/back.png");
-	options_texture[6].loadFromFile("Data/Accessories/buttons/cursor.png");
-	options_texture[7].loadFromFile("Data/Accessories/buttons/cursor.png");
+	options_texture[0].loadFromFile("assets/Accessories/buttons/optionsmenu.png");
+	options_texture[1].loadFromFile("assets/Accessories/buttons/plus.png");
+	options_texture[2].loadFromFile("assets/Accessories/buttons/plus.png");
+	options_texture[3].loadFromFile("assets/Accessories/buttons/minus.png");
+	options_texture[4].loadFromFile("assets/Accessories/buttons/minus.png");
+	options_texture[5].loadFromFile("assets/Accessories/buttons/back.png");
+	options_texture[6].loadFromFile("assets/Accessories/buttons/cursor.png");
+	options_texture[7].loadFromFile("assets/Accessories/buttons/cursor.png");
 	options_sprite[0].setTexture(options_texture[0]);
 	options_sprite[1].setTexture(options_texture[1]);
 	options_sprite[2].setTexture(options_texture[2]);
@@ -191,7 +191,7 @@ Menu::Menu(float x , float y)
 	instructions_x = 235;
 	instructions_y = 158;
 
-	instructions_texture->loadFromFile("Data/Accessories/Notes/Instructions Page.png");
+	instructions_texture->loadFromFile("assets/Accessories/Notes/Instructions Page.png");
 	instructions_sprite->setTexture(*instructions_texture);
 	instructions_sprite->setPosition(instructions_x, instructions_y);
 
@@ -209,7 +209,7 @@ Menu::Menu(float x , float y)
 	credits_x = 235;
 	credits_y = 158;
 
-	credits_texture->loadFromFile("Data/Accessories/Notes/Credits Page.png");
+	credits_texture->loadFromFile("assets/Accessories/Notes/Credits Page.png");
 	credits_sprite->setTexture(*credits_texture);
 	credits_sprite->setPosition(credits_x, credits_y);
 
@@ -217,7 +217,7 @@ Menu::Menu(float x , float y)
 	highscores_texture = new Texture();
 	highscores_sprite=new Sprite();
 
-	highscores_texture->loadFromFile("Data/Accessories/Notes/Highscores Page.png");
+	highscores_texture->loadFromFile("assets/Accessories/Notes/Highscores Page.png");
 	highscores_sprite->setTexture(*highscores_texture);
 	highscores_sprite->setPosition(credits_x, credits_y);
 }

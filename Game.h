@@ -42,6 +42,10 @@ private:
     Fog* level3;
 
     PLANTS allPlants;
+    PauseMenu pauseMenu;
+
+    Music bgMusic;
+    std::string currentTrack;
 
     int level_screen;
     bool isPaused;
@@ -63,6 +67,7 @@ public:
     void initializeGameGrid();
     void createWindow();
     void resetSession();
+    void updateMusic();
     void drawGame();
 
     ~Game();
@@ -76,18 +81,18 @@ inline Game::Game()
 
     // Font
     general_font = new Font();
-    general_font->loadFromFile("Data/Fonts/Scary Zombie.ttf");
+    general_font->loadFromFile("assets/Fonts/Scary Zombie.ttf");
 
     // Home Screen
     Home_texture = new Texture();
     Home_sprite = new Sprite();
-    Home_texture->loadFromFile("Data/backgrounds/menu.png");
+    Home_texture->loadFromFile("assets/backgrounds/menu.png");
     Home_sprite->setTexture(*Home_texture);
     Home_sprite->setPosition(0, 0);
 
     // Level setup
     DayTexture = new Texture();
-    DayTexture->loadFromFile("Data/backgrounds/level1.png");
+    DayTexture->loadFromFile("assets/backgrounds/level1.png");
     level1 = new Day();
     level2 = new Night();
     level3 = new Fog();
@@ -171,24 +176,54 @@ inline void Game::runWindowEvents()
 
         if (events->type == Event::KeyPressed)
         {
-            if (events->key.code == Keyboard::Escape)
-            {
-                window.close();
-            }
-            else if (menu->getWindow() == 1 && events->key.code == Keyboard::Enter)
+            if (menu->getWindow() == 1 && events->key.code == Keyboard::Enter)
             {
                 menu->setWindow(2);
             }
-            else if (menu->getWindow() == 9)
+            else if (menu->getWindow() == 9 && (events->key.code == Keyboard::Escape || events->key.code == Keyboard::P))
             {
-                // Non-blocking pause toggle: Z to pause, X to resume
-                if (events->key.code == Keyboard::Z)
+                if (!isPaused)
                 {
+                    pauseMenu.open(window);
                     isPaused = true;
                 }
-                else if (events->key.code == Keyboard::X)
+                else if (pauseMenu.isInSettings())
+                {
+                    pauseMenu.closeSettings();
+                }
+                else
                 {
                     isPaused = false;
+                }
+            }
+        }
+
+        if (events->type == Event::MouseButtonPressed && events->mouseButton.button == Mouse::Left && menu->getWindow() == 9)
+        {
+            Vector2f mousePos = window.mapPixelToCoords(Vector2i(events->mouseButton.x, events->mouseButton.y));
+            if (!isPaused)
+            {
+                if (pauseMenu.getPauseButtonBounds().contains(mousePos))
+                {
+                    pauseMenu.open(window);
+                    isPaused = true;
+                }
+            }
+            else
+            {
+                PauseAction action = pauseMenu.handleClick(mousePos, bg_volume, sfx_volume);
+                if (action == PauseAction::Resume)
+                {
+                    isPaused = false;
+                }
+                else if (action == PauseAction::MainMenu)
+                {
+                    isPaused = false;
+                    menu->setWindow(2);
+                }
+                else if (action == PauseAction::Exit)
+                {
+                    window.close();
                 }
             }
         }
@@ -227,8 +262,54 @@ inline void Game::resetSession()
     isPaused = false;
 }
 
+inline void Game::updateMusic()
+{
+    std::string targetTrack;
+    int screen = getMenu()->getWindow();
+
+    if (screen == 1)
+    {
+        targetTrack = "assets/Music/intro_mus.ogg";
+    }
+    else if (screen == 9)
+    {
+        bool levelActive = (level_screen == 1 && level1->isStarted()) ||
+                           (level_screen == 2 && level2->isStarted()) ||
+                           (level_screen == 3 && level3->isStarted());
+
+        if (!levelActive)
+            targetTrack = "assets/Music/bowl.ogg";
+        else if (level_screen == 1)
+            targetTrack = "assets/Music/day.ogg";
+        else if (level_screen == 2)
+            targetTrack = "assets/Music/night.ogg";
+        else if (level_screen == 3)
+            targetTrack = "assets/Music/fog.ogg";
+    }
+    else
+    {
+        targetTrack = "assets/Music/menu.ogg";
+    }
+
+    if (!targetTrack.empty() && targetTrack != currentTrack)
+    {
+        bgMusic.stop();
+        if (bgMusic.openFromFile(targetTrack))
+        {
+            currentTrack = targetTrack;
+            bgMusic.setLoop(true);
+            bgMusic.play();
+        }
+    }
+
+    float vol = isPaused ? (bg_volume * 0.35f) : static_cast<float>(bg_volume);
+    bgMusic.setVolume(vol);
+}
+
 inline void Game::drawGame()
 {
+    updateMusic();
+
     if (getMenu()->getWindow() != 9)
     {
         level1->getClock().restart();
@@ -245,13 +326,13 @@ inline void Game::drawGame()
         getMenu()->getWindow() = 9;
     }
 
-    // Continue (Load saved progress from Text.txt)
+    // Continue (Load saved progress from savegame.dat)
     if (getMenu()->getWindow() == 4)
     {
         resetSession();
 
         string saveData;
-        ifstream loading("Text.txt");
+        ifstream loading("savegame.dat");
         if (loading.is_open() && (loading >> saveData) && saveData.size() >= 46)
         {
             int count = 0;
@@ -300,22 +381,7 @@ inline void Game::drawGame()
 
         if (isPaused)
         {
-            window.draw(*Home_sprite);
-            RectangleShape dim(Vector2f(1920.f, 1080.f));
-            dim.setFillColor(Color(0, 0, 0, 170));
-            window.draw(dim);
-
-            Text pauseTitle("PAUSED", *general_font, 110);
-            pauseTitle.setFillColor(Color::White);
-            FloatRect titleBounds = pauseTitle.getLocalBounds();
-            pauseTitle.setPosition((1920.f - titleBounds.width) / 2.f, 380.f);
-            window.draw(pauseTitle);
-
-            Text pauseHint("Press X to Resume", *general_font, 50);
-            pauseHint.setFillColor(Color(220, 220, 220));
-            FloatRect hintBounds = pauseHint.getLocalBounds();
-            pauseHint.setPosition((1920.f - hintBounds.width) / 2.f, 540.f);
-            window.draw(pauseHint);
+            pauseMenu.draw(window, bg_volume, sfx_volume);
             return;
         }
 
@@ -340,6 +406,8 @@ inline void Game::drawGame()
             level3->draw_plants(window, level_scale_x, level_scale_y, grid_block_size_x, grid_block_size_y, grid_start_point_x, grid_start_point_y, Game_grid, sfx_volume, allPlants);
             level3->placement(window, grid_start_point_x, grid_block_size_x, level_scale_x, grid_start_point_y, grid_block_size_y, level_scale_y, Game_grid, sfx_volume, allPlants);
         }
+
+        pauseMenu.drawPauseButton(window);
     }
 }
 

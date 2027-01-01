@@ -12,6 +12,7 @@
 #include "Zombies.h"
 #include "Collision.h"
 #include "levels.h"
+#include "PauseMenu.h"
 #include "Game.h"
 
 using namespace sf;
