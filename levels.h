@@ -938,6 +938,11 @@ public:
 		}
 	}
 
+	~Day()
+	{
+		delete[] list_of_packs;
+	}
+
 };
 
 class Night
@@ -1947,6 +1952,11 @@ public:
 			}
 
 		}
+	}
+
+	~Night()
+	{
+		delete[] list_of_packs;
 	}
 
 };
@@ -2972,6 +2982,11 @@ public:
 			}
 
 		}
+	}
+
+	~Fog()
+	{
+		delete[] list_of_packs;
 	}
 
 };

@@ -62,6 +62,7 @@ public:
     void runWindowEvents();
     void initializeGameGrid();
     void createWindow();
+    void resetSession();
     void drawGame();
 
     ~Game();
@@ -203,6 +204,29 @@ inline void Game::runWindowEvents()
     }
 }
 
+inline void Game::resetSession()
+{
+    delete level1;
+    delete level2;
+    delete level3;
+    level1 = new Day();
+    level2 = new Night();
+    level3 = new Fog();
+
+    for (int count = 0; count < 45; count += 1)
+    {
+        allPlants.cats[count].end_peaShooter();
+        allPlants.fumePlant[count].end_peaShooter();
+        allPlants.testPlant[count].end_peaShooter();
+        allPlants.snowPlant[count].end_peaShooter();
+        allPlants.repeater[count].end_peaShooter2();
+        allPlants.sunflowers[count].end_sunflower();
+        allPlants.wallnuts[count].end_wallnut();
+    }
+
+    isPaused = false;
+}
+
 inline void Game::drawGame()
 {
     if (getMenu()->getWindow() != 9)
@@ -215,22 +239,17 @@ inline void Game::drawGame()
     // New Game
     if (getMenu()->getWindow() == 3)
     {
-        for (int i = 0; i < 5; i += 1)
-        {
-            for (int j = 0; j < 9; j += 1)
-            {
-                Game_grid[i][j] = 'Z';
-            }
-        }
-
+        resetSession();
+        initializeGameGrid();
         level_screen = 1;
-        isPaused = false;
         getMenu()->getWindow() = 9;
     }
 
     // Continue (Load saved progress from Text.txt)
     if (getMenu()->getWindow() == 4)
     {
+        resetSession();
+
         string saveData;
         ifstream loading("Text.txt");
         if (loading.is_open() && (loading >> saveData) && saveData.size() >= 46)
@@ -240,7 +259,17 @@ inline void Game::drawGame()
             {
                 for (int j = 0; j < 9; j += 1)
                 {
-                    Game_grid[i][j] = saveData.at(count);
+                    char cell = saveData.at(count);
+                    Game_grid[i][j] = cell;
+
+                    if (cell == 'P') allPlants.testPlant[count].revive(5);
+                    else if (cell == 'S') allPlants.sunflowers[count].revive(5);
+                    else if (cell == 'W') allPlants.wallnuts[count].revive(30);
+                    else if (cell == 'R') allPlants.repeater[count].revive(7);
+                    else if (cell == 'T') allPlants.cats[count].revive(4);
+                    else if (cell == 'N') allPlants.snowPlant[count].revive(4);
+                    else if (cell == 'F') allPlants.fumePlant[count].revive(4);
+
                     count += 1;
                 }
             }
@@ -255,13 +284,41 @@ inline void Game::drawGame()
             level_screen = 1;
         }
 
-        isPaused = false;
         getMenu()->getWindow() = 9;
     }
 
     // Active Gameplay
-    if (getMenu()->getWindow() == 9 && !isPaused)
+    if (getMenu()->getWindow() == 9)
     {
+        if (level_screen == 0)
+        {
+            isPaused = false;
+            level_screen = 1;
+            getMenu()->setWindow(2);
+            return;
+        }
+
+        if (isPaused)
+        {
+            window.draw(*Home_sprite);
+            RectangleShape dim(Vector2f(1920.f, 1080.f));
+            dim.setFillColor(Color(0, 0, 0, 170));
+            window.draw(dim);
+
+            Text pauseTitle("PAUSED", *general_font, 110);
+            pauseTitle.setFillColor(Color::White);
+            FloatRect titleBounds = pauseTitle.getLocalBounds();
+            pauseTitle.setPosition((1920.f - titleBounds.width) / 2.f, 380.f);
+            window.draw(pauseTitle);
+
+            Text pauseHint("Press X to Resume", *general_font, 50);
+            pauseHint.setFillColor(Color(220, 220, 220));
+            FloatRect hintBounds = pauseHint.getLocalBounds();
+            pauseHint.setPosition((1920.f - hintBounds.width) / 2.f, 540.f);
+            window.draw(pauseHint);
+            return;
+        }
+
         if (level_screen == 1)
         {
             level1->draw_level(window, grid_start_point_x, grid_start_point_y, grid_block_size_x, grid_block_size_y, level_scale_x, level_scale_y, Game_grid, sfx_volume, allPlants, level_screen);

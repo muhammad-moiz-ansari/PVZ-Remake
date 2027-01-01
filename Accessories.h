@@ -692,33 +692,46 @@ class GameOver
 	Clock over_clock;
 	Clock animate;
 	int cycle = 0;
+	bool started = false;
 
 public:
 
 	GameOver()
 	{
 		over.loadFromFile("Data/Accessories/game_over.png");
+		overSprite[0].setTexture(over);
+		overSprite[1].setTexture(over);
 		overSprite[0].setTextureRect(IntRect(0, 0, 190, 91));
 		overSprite[1].setTextureRect(IntRect(195, 0, 190, 91));
+		overSprite[0].setScale(3.5f, 3.5f);
+		overSprite[1].setScale(3.5f, 3.5f);
 	}
 
 	void Over_display(RenderWindow& window, int& level_screen)
 	{
-
-		if (over_clock.getElapsedTime().asSeconds() >= 10)
-			level_screen = 0;
-
-		if (over_clock.getElapsedTime().asSeconds() <= 13)
+		if (!started)
 		{
-
-			if (animate.getElapsedTime().asMilliseconds() >= 400)
-				cycle += 1;
-			if (cycle >= 2)
-				cycle = 1;
-
-			overSprite[cycle].setPosition(900, 1000);
-			window.draw(overSprite[cycle]);
+			started = true;
+			over_clock.restart();
+			animate.restart();
+			cycle = 0;
 		}
+
+		if (over_clock.getElapsedTime().asSeconds() >= 4.0f)
+		{
+			level_screen = 0;
+			started = false;
+			return;
+		}
+
+		if (animate.getElapsedTime().asMilliseconds() >= 400)
+		{
+			animate.restart();
+			cycle = (cycle + 1) % 2;
+		}
+
+		overSprite[cycle].setPosition(627.5f, 380.75f);
+		window.draw(overSprite[cycle]);
 	}
 
 };
