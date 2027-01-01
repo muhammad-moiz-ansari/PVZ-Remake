@@ -947,6 +947,9 @@ class Night
 
 	FootballZombie zombiesF[6];
 
+	static const int dancing_no = 2;
+	LeadDancer dancingZombies[dancing_no];
+
 	Sprite BG_sprite;
 	Clock clock;
 	Clock sun_clock;
@@ -1114,6 +1117,12 @@ public:
 			if (clock.getElapsedTime().asSeconds() > 90)
 				zombies[5].draw_zombie_basic(window, 4, sfx_volume);
 
+			if (clock.getElapsedTime().asSeconds() > 40)
+				dancingZombies[0].draw_zombie(window, 1, sfx_volume);
+
+			if (clock.getElapsedTime().asSeconds() > 85)
+				dancingZombies[1].draw_zombie(window, 3, sfx_volume);
+
 			///////////////// mowers
 
 			mows[0].draw_mower(window, 0, sfx_volume);
@@ -1126,7 +1135,8 @@ public:
 			if (
 				(zombiesF[5].health <= 0 && zombiesF[4].health <= 0 && zombiesF[3].health <= 0) &&
 				(zombies[5].health <= 0 && zombies[4].health <= 0 && zombies[3].health <= 0) &&
-				(zombiesFly[5].health <= 0 && zombiesFly[4].health <= 0 && zombiesFly[3].health <= 0)
+				(zombiesFly[5].health <= 0 && zombiesFly[4].health <= 0 && zombiesFly[3].health <= 0) &&
+				(dancingZombies[0].allEliminated() && dancingZombies[1].allEliminated())
 				)
 			{
 
@@ -1285,7 +1295,7 @@ public:
 				}
 
 				if (allPlants.lev_cherry.main_clock.getElapsedTime().asSeconds() > 0.7 && allPlants.lev_cherry.main_clock.getElapsedTime().asSeconds() < 1.7
-					&& zombiesF[j].health >= -1)
+					&& zombiesFly[j].health >= -1)
 				{
 					collision.collision_cherry(allPlants.lev_cherry, zombiesFly[j], sfx_volume);
 				}
@@ -1507,12 +1517,70 @@ public:
 					collision.collision_mower(mows[i], zombiesF[j]);
 				}
 
-				else if (mows[i].row_no == zombiesFly[j].row_number && zombiesF[j].health > 0)
+				else if (mows[i].row_no == zombiesFly[j].row_number && zombiesFly[j].health > 0)
 				{
 					collision.collision_mower(mows[i], zombiesFly[j]);
 				}
 
 			}
+		}
+
+		// Dancing zombies & their backup dancers
+		for (int d = 0; d < dancing_no; d += 1)
+		{
+			collideDancerUnit(dancingZombies[d], sfx_volume, allPlants);
+			for (int b = 0; b < 4; b += 1)
+			{
+				if (dancingZombies[d].backupActive[b])
+					collideDancerUnit(dancingZombies[d].backup_zombie[b], sfx_volume, allPlants);
+			}
+		}
+	}
+
+	template <class Z>
+	void collideDancerUnit(Z& zombie, int& sfx_volume, PLANTS& allPlants)
+	{
+		collision.death_check(zombie, heartBool);
+		for (int i = 0; i < 45; i += 1)
+		{
+			if (zombie.health >= -1)
+			{
+				if (allPlants.testPlant[i].row_number == zombie.row_number)
+					collision.collision_projectile_pea(allPlants.testPlant[i], zombie, sfx_volume);
+				if (allPlants.cats[i].row_number == zombie.row_number)
+					collision.collision_projectile_cattail(allPlants.cats[i], zombie, sfx_volume);
+				if (allPlants.snowPlant[i].row_number == zombie.row_number)
+					collision.collision_projectile_snow(allPlants.snowPlant[i], zombie, sfx_volume);
+				if (allPlants.repeater[i].row_number == zombie.row_number)
+					collision.collision_projectile_repeater(allPlants.repeater[i], zombie, sfx_volume);
+				if (allPlants.fumePlant[i].row_number == zombie.row_number)
+					collision.collision_projectile_fume(allPlants.fumePlant[i], zombie, sfx_volume);
+				if (allPlants.lev_cherry.main_clock.getElapsedTime().asSeconds() > 0.7 && allPlants.lev_cherry.main_clock.getElapsedTime().asSeconds() < 1.7)
+					collision.collision_cherry(allPlants.lev_cherry, zombie, sfx_volume);
+			}
+
+			if (zombie.health > 0)
+			{
+				if (allPlants.testPlant[i].row_number == zombie.row_number && allPlants.testPlant[i].health >= 0 && allPlants.testPlant[i].position_x + 40 >= zombie.position_x && allPlants.testPlant[i].position_x <= zombie.position_x)
+					collision.collision_eating(allPlants.testPlant[i], zombie, sfx_volume);
+				else if (allPlants.sunflowers[i].row_number == zombie.row_number && allPlants.sunflowers[i].health >= 0 && allPlants.sunflowers[i].position_x + 40 >= zombie.position_x && allPlants.sunflowers[i].position_x <= zombie.position_x)
+					collision.collision_eating(allPlants.sunflowers[i], zombie, sfx_volume);
+				else if (allPlants.wallnuts[i].row_number == zombie.row_number && allPlants.wallnuts[i].health >= 0 && allPlants.wallnuts[i].position_x + 40 >= zombie.position_x && allPlants.wallnuts[i].position_x <= zombie.position_x)
+					collision.collision_eating(allPlants.wallnuts[i], zombie, sfx_volume);
+				else if (allPlants.repeater[i].row_number == zombie.row_number && allPlants.repeater[i].health >= 0 && allPlants.repeater[i].position_x + 40 >= zombie.position_x && allPlants.repeater[i].position_x <= zombie.position_x)
+					collision.collision_eating(allPlants.repeater[i], zombie, sfx_volume);
+				else if (allPlants.cats[i].row_number == zombie.row_number && allPlants.cats[i].health >= 0 && allPlants.cats[i].position_x + 40 >= zombie.position_x && allPlants.cats[i].position_x <= zombie.position_x)
+					collision.collision_eating(allPlants.cats[i], zombie, sfx_volume);
+				else if (allPlants.snowPlant[i].row_number == zombie.row_number && allPlants.snowPlant[i].health >= 0 && allPlants.snowPlant[i].position_x + 40 >= zombie.position_x && allPlants.snowPlant[i].position_x <= zombie.position_x)
+					collision.collision_eating(allPlants.snowPlant[i], zombie, sfx_volume);
+				else if (allPlants.fumePlant[i].row_number == zombie.row_number && allPlants.fumePlant[i].health >= 0 && allPlants.fumePlant[i].position_x + 40 >= zombie.position_x && allPlants.fumePlant[i].position_x <= zombie.position_x)
+					collision.collision_eating(allPlants.fumePlant[i], zombie, sfx_volume);
+			}
+		}
+		for (int i = 0; i < 5; i += 1)
+		{
+			if (mows[i].row_no == zombie.row_number && zombie.health > 0)
+				collision.collision_mower(mows[i], zombie);
 		}
 	}
 
@@ -1885,6 +1953,9 @@ class Fog
 
 	FootballZombie zombiesF[6];
 
+	static const int dancing_no = 2;
+	LeadDancer dancingZombies[dancing_no];
+
 	Sprite BG_sprite;
 	Clock clock;
 	Clock sun_clock;
@@ -2068,6 +2139,12 @@ public:
 			if (clock.getElapsedTime().asSeconds() > 90)
 				zombies[5].draw_zombie_basic(window, 4, sfx_volume);
 
+			if (clock.getElapsedTime().asSeconds() > 40)
+				dancingZombies[0].draw_zombie(window, 1, sfx_volume);
+
+			if (clock.getElapsedTime().asSeconds() > 85)
+				dancingZombies[1].draw_zombie(window, 3, sfx_volume);
+
 
 			///////////////// mowers
 
@@ -2079,8 +2156,10 @@ public:
 
 
 			if (
-				(zombiesF[8].health <= 0 && zombiesF[7].health <= 0 && zombiesF[6].health <= 0 && zombiesF[5].health <= 0) &&
-				(zombies[8].health <= 0 && zombies[7].health <= 0 && zombies[6].health <= 0 && zombies[5].health <= 0)
+				(zombiesF[5].health <= 0 && zombiesF[4].health <= 0 && zombiesF[3].health <= 0) &&
+				(zombies[5].health <= 0 && zombies[4].health <= 0 && zombies[3].health <= 0) &&
+				(zombiesFly[5].health <= 0 && zombiesFly[4].health <= 0 && zombiesFly[3].health <= 0) &&
+				(dancingZombies[0].allEliminated() && dancingZombies[1].allEliminated())
 				)
 			{
 				if (won)
@@ -2232,7 +2311,7 @@ public:
 				}
 
 				if (allPlants.lev_cherry.main_clock.getElapsedTime().asSeconds() > 0.7 && allPlants.lev_cherry.main_clock.getElapsedTime().asSeconds() < 1.7
-					&& zombiesF[j].health >= -1)
+					&& zombiesFly[j].health >= -1)
 				{
 					collision.collision_cherry(allPlants.lev_cherry, zombiesFly[j], sfx_volume);
 				}
@@ -2454,12 +2533,70 @@ public:
 					collision.collision_mower(mows[i], zombiesF[j]);
 				}
 
-				else if (mows[i].row_no == zombiesFly[j].row_number && zombiesF[j].health > 0)
+				else if (mows[i].row_no == zombiesFly[j].row_number && zombiesFly[j].health > 0)
 				{
 					collision.collision_mower(mows[i], zombiesFly[j]);
 				}
 
 			}
+		}
+
+		// Dancing zombies & their backup dancers
+		for (int d = 0; d < dancing_no; d += 1)
+		{
+			collideDancerUnit(dancingZombies[d], sfx_volume, allPlants);
+			for (int b = 0; b < 4; b += 1)
+			{
+				if (dancingZombies[d].backupActive[b])
+					collideDancerUnit(dancingZombies[d].backup_zombie[b], sfx_volume, allPlants);
+			}
+		}
+	}
+
+	template <class Z>
+	void collideDancerUnit(Z& zombie, int& sfx_volume, PLANTS& allPlants)
+	{
+		collision.death_check(zombie, heartBool);
+		for (int i = 0; i < 45; i += 1)
+		{
+			if (zombie.health >= -1)
+			{
+				if (allPlants.testPlant[i].row_number == zombie.row_number)
+					collision.collision_projectile_pea(allPlants.testPlant[i], zombie, sfx_volume);
+				if (allPlants.cats[i].row_number == zombie.row_number)
+					collision.collision_projectile_cattail(allPlants.cats[i], zombie, sfx_volume);
+				if (allPlants.snowPlant[i].row_number == zombie.row_number)
+					collision.collision_projectile_snow(allPlants.snowPlant[i], zombie, sfx_volume);
+				if (allPlants.repeater[i].row_number == zombie.row_number)
+					collision.collision_projectile_repeater(allPlants.repeater[i], zombie, sfx_volume);
+				if (allPlants.fumePlant[i].row_number == zombie.row_number)
+					collision.collision_projectile_fume(allPlants.fumePlant[i], zombie, sfx_volume);
+				if (allPlants.lev_cherry.main_clock.getElapsedTime().asSeconds() > 0.7 && allPlants.lev_cherry.main_clock.getElapsedTime().asSeconds() < 1.7)
+					collision.collision_cherry(allPlants.lev_cherry, zombie, sfx_volume);
+			}
+
+			if (zombie.health > 0)
+			{
+				if (allPlants.testPlant[i].row_number == zombie.row_number && allPlants.testPlant[i].health >= 0 && allPlants.testPlant[i].position_x + 40 >= zombie.position_x && allPlants.testPlant[i].position_x <= zombie.position_x)
+					collision.collision_eating(allPlants.testPlant[i], zombie, sfx_volume);
+				else if (allPlants.sunflowers[i].row_number == zombie.row_number && allPlants.sunflowers[i].health >= 0 && allPlants.sunflowers[i].position_x + 40 >= zombie.position_x && allPlants.sunflowers[i].position_x <= zombie.position_x)
+					collision.collision_eating(allPlants.sunflowers[i], zombie, sfx_volume);
+				else if (allPlants.wallnuts[i].row_number == zombie.row_number && allPlants.wallnuts[i].health >= 0 && allPlants.wallnuts[i].position_x + 40 >= zombie.position_x && allPlants.wallnuts[i].position_x <= zombie.position_x)
+					collision.collision_eating(allPlants.wallnuts[i], zombie, sfx_volume);
+				else if (allPlants.repeater[i].row_number == zombie.row_number && allPlants.repeater[i].health >= 0 && allPlants.repeater[i].position_x + 40 >= zombie.position_x && allPlants.repeater[i].position_x <= zombie.position_x)
+					collision.collision_eating(allPlants.repeater[i], zombie, sfx_volume);
+				else if (allPlants.cats[i].row_number == zombie.row_number && allPlants.cats[i].health >= 0 && allPlants.cats[i].position_x + 40 >= zombie.position_x && allPlants.cats[i].position_x <= zombie.position_x)
+					collision.collision_eating(allPlants.cats[i], zombie, sfx_volume);
+				else if (allPlants.snowPlant[i].row_number == zombie.row_number && allPlants.snowPlant[i].health >= 0 && allPlants.snowPlant[i].position_x + 40 >= zombie.position_x && allPlants.snowPlant[i].position_x <= zombie.position_x)
+					collision.collision_eating(allPlants.snowPlant[i], zombie, sfx_volume);
+				else if (allPlants.fumePlant[i].row_number == zombie.row_number && allPlants.fumePlant[i].health >= 0 && allPlants.fumePlant[i].position_x + 40 >= zombie.position_x && allPlants.fumePlant[i].position_x <= zombie.position_x)
+					collision.collision_eating(allPlants.fumePlant[i], zombie, sfx_volume);
+			}
+		}
+		for (int i = 0; i < 5; i += 1)
+		{
+			if (mows[i].row_no == zombie.row_number && zombie.health > 0)
+				collision.collision_mower(mows[i], zombie);
 		}
 	}
 
