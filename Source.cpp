@@ -5,6 +5,7 @@
 #include <SFML/Audio.hpp>
 #include <SFML/Graphics.hpp>
 #include <SFML/Window.hpp>
+#include "HighscoreManager.h"
 #include "Menu.h"
 #include "SoundManager.h"
 #include "plants.h"

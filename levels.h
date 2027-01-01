@@ -25,6 +25,8 @@ class Day
 	//	PLANTS allPlants;
 
 	int score = 0;
+	int lastSunCount = 500;
+	bool clearBonusAwarded = false;
 
 	BasicZombie zombies[9];
 	int zombies_no = 9;
@@ -111,6 +113,43 @@ public:
 	bool isStarted() const
 	{
 		return lev_roster.LETS_GOOOO;
+	}
+
+	bool isWon() const
+	{
+		return !won;
+	}
+
+	void updateScore(int& sessionScore)
+	{
+		if (sun_count > lastSunCount)
+			sessionScore += (sun_count - lastSunCount);
+		lastSunCount = sun_count;
+
+		for (int i = 0; i < zombies_no; ++i)
+		{
+			if (zombies[i].health <= 0 && !zombies[i].scoreAwarded)
+			{
+				zombies[i].scoreAwarded = true;
+				sessionScore += 100;
+			}
+		}
+		for (int i = 0; i < zombies_noF; ++i)
+		{
+			if (zombiesF[i].health <= 0 && !zombiesF[i].scoreAwarded)
+			{
+				zombiesF[i].scoreAwarded = true;
+				sessionScore += 200;
+			}
+		}
+
+		if (!won && !clearBonusAwarded)
+		{
+			clearBonusAwarded = true;
+			sessionScore += 500;
+		}
+
+		score = sessionScore;
 	}
 
 	void draw_level(RenderWindow& window, const int& grid_start_point_x, const int& grid_start_point_y, const int& grid_block_size_x, const int& grid_block_size_y, const float& level_scale_x, const float& level_scale_y, char** Game_grid, int& sfx_volume, PLANTS& allPlants, int& level_screens)
@@ -260,7 +299,7 @@ public:
 							count += 1;
 						}
 					}
-					output << to_string(2);
+					output << to_string(2) << ' ' << score;
 				}
 			}
 			if (!heartBool[0] && !heartBool[1])
@@ -966,6 +1005,8 @@ class Night
 	//	PLANTS allPlants;
 
 	int score = 0;
+	int lastSunCount = 5000;
+	bool clearBonusAwarded = false;
 
 	BasicZombie zombies[6];
 	int zombies_no = 6;
@@ -1051,6 +1092,61 @@ public:
 	bool isStarted() const
 	{
 		return lev_roster.LETS_GOOOO;
+	}
+
+	bool isWon() const
+	{
+		return !won;
+	}
+
+	void updateScore(int& sessionScore)
+	{
+		if (sun_count > lastSunCount)
+			sessionScore += (sun_count - lastSunCount);
+		lastSunCount = sun_count;
+
+		for (int i = 0; i < zombies_no; ++i)
+		{
+			if (zombies[i].health <= 0 && !zombies[i].scoreAwarded)
+			{
+				zombies[i].scoreAwarded = true;
+				sessionScore += 100;
+			}
+			if (zombiesF[i].health <= 0 && !zombiesF[i].scoreAwarded)
+			{
+				zombiesF[i].scoreAwarded = true;
+				sessionScore += 200;
+			}
+			if (zombiesFly[i].health <= 0 && !zombiesFly[i].scoreAwarded)
+			{
+				zombiesFly[i].scoreAwarded = true;
+				sessionScore += 150;
+			}
+		}
+		for (int d = 0; d < dancing_no; ++d)
+		{
+			if (dancingZombies[d].health <= 0 && !dancingZombies[d].scoreAwarded)
+			{
+				dancingZombies[d].scoreAwarded = true;
+				sessionScore += 250;
+			}
+			for (int b = 0; b < 4; ++b)
+			{
+				if (dancingZombies[d].backupActive[b] && dancingZombies[d].backup_zombie[b].health <= 0 && !dancingZombies[d].backup_zombie[b].scoreAwarded)
+				{
+					dancingZombies[d].backup_zombie[b].scoreAwarded = true;
+					sessionScore += 100;
+				}
+			}
+		}
+
+		if (!won && !clearBonusAwarded)
+		{
+			clearBonusAwarded = true;
+			sessionScore += 750;
+		}
+
+		score = sessionScore;
 	}
 
 	void draw_level(RenderWindow& window, const int& grid_start_point_x, const int& grid_start_point_y, const int& grid_block_size_x, const int& grid_block_size_y, const float& level_scale_x, const float& level_scale_y, char** Game_grid, int& sfx_volume, PLANTS& allPlants, int& level_screens)
@@ -1203,7 +1299,7 @@ public:
 							count += 1;
 						}
 					}
-					output << to_string(3);
+					output << to_string(3) << ' ' << score;
 				}
 			}
 
@@ -1987,6 +2083,8 @@ class Fog
 	//	PLANTS allPlants;
 
 	int score = 0;
+	int lastSunCount = 5000;
+	bool clearBonusAwarded = false;
 
 	BasicZombie zombies[6];
 	int zombies_no = 6;
@@ -2087,6 +2185,61 @@ public:
 	bool isStarted() const
 	{
 		return lev_roster.LETS_GOOOO;
+	}
+
+	bool isWon() const
+	{
+		return !won;
+	}
+
+	void updateScore(int& sessionScore)
+	{
+		if (sun_count > lastSunCount)
+			sessionScore += (sun_count - lastSunCount);
+		lastSunCount = sun_count;
+
+		for (int i = 0; i < zombies_no; ++i)
+		{
+			if (zombies[i].health <= 0 && !zombies[i].scoreAwarded)
+			{
+				zombies[i].scoreAwarded = true;
+				sessionScore += 100;
+			}
+			if (zombiesF[i].health <= 0 && !zombiesF[i].scoreAwarded)
+			{
+				zombiesF[i].scoreAwarded = true;
+				sessionScore += 200;
+			}
+			if (zombiesFly[i].health <= 0 && !zombiesFly[i].scoreAwarded)
+			{
+				zombiesFly[i].scoreAwarded = true;
+				sessionScore += 150;
+			}
+		}
+		for (int d = 0; d < dancing_no; ++d)
+		{
+			if (dancingZombies[d].health <= 0 && !dancingZombies[d].scoreAwarded)
+			{
+				dancingZombies[d].scoreAwarded = true;
+				sessionScore += 250;
+			}
+			for (int b = 0; b < 4; ++b)
+			{
+				if (dancingZombies[d].backupActive[b] && dancingZombies[d].backup_zombie[b].health <= 0 && !dancingZombies[d].backup_zombie[b].scoreAwarded)
+				{
+					dancingZombies[d].backup_zombie[b].scoreAwarded = true;
+					sessionScore += 100;
+				}
+			}
+		}
+
+		if (!won && !clearBonusAwarded)
+		{
+			clearBonusAwarded = true;
+			sessionScore += 1000;
+		}
+
+		score = sessionScore;
 	}
 
 	void draw_level(RenderWindow& window, const int& grid_start_point_x, const int& grid_start_point_y, const int& grid_block_size_x, const int& grid_block_size_y, const float& level_scale_x, const float& level_scale_y, char** Game_grid, int& sfx_volume, PLANTS& allPlants, int& level_screens)

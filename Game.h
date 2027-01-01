@@ -60,8 +60,16 @@ private:
     float lastMusicVolume;
 
     int level_screen;
+    int lastActiveLevel;
     bool isPaused;
     bool pauseRequested;
+
+    // Scoring & HUD
+    int sessionScore;
+    bool runScoreSaved;
+    Font scoreHudFont;
+    Text scoreHudText;
+    RectangleShape scoreHudBox;
 
     bool needManualPace;
     std::chrono::steady_clock::time_point nextFrameTime;
@@ -84,6 +92,9 @@ public:
     void createWindow();
     void paceFrame();
     void resetSession();
+    std::string getLevelLabel(int lvl, bool victory = false) const;
+    void recordCurrentRunScore(bool victory = false);
+    void drawScoreHud();
     void updateMusic();
     void drawGame();
 
@@ -94,14 +105,28 @@ inline Game::Game()
 {
     Game_grid = nullptr;
     level_screen = 1;
+    lastActiveLevel = 1;
     isPaused = false;
     pauseRequested = false;
+    sessionScore = 0;
+    runScoreSaved = false;
     lastMusicVolume = -1.f;
     needManualPace = false;
 
     // Font
     general_font = new Font();
     general_font->loadFromFile("assets/Fonts/Scary Zombie.ttf");
+
+    if (!scoreHudFont.loadFromFile("assets/Fonts/Dwarven PVZ Font.ttf"))
+        scoreHudFont.loadFromFile("assets/Fonts/font_main.otf");
+    scoreHudText.setFont(scoreHudFont);
+    scoreHudText.setCharacterSize(34);
+    scoreHudText.setFillColor(Color(248, 224, 128));
+    scoreHudText.setOutlineColor(Color(22, 16, 10));
+    scoreHudText.setOutlineThickness(2.5f);
+    scoreHudBox.setFillColor(Color(34, 30, 44, 210));
+    scoreHudBox.setOutlineColor(Color(142, 134, 164, 235));
+    scoreHudBox.setOutlineThickness(3.f);
 
     // Home Screen
     Home_texture = new Texture();
@@ -228,6 +253,8 @@ inline void Game::runWindowEvents()
     {
         if (events->type == Event::Closed)
         {
+            if (menu->getWindow() == 9)
+                recordCurrentRunScore(false);
             window.close();
         }
 
@@ -278,11 +305,13 @@ inline void Game::runWindowEvents()
                 }
                 else if (action == PauseAction::MainMenu)
                 {
+                    recordCurrentRunScore(false);
                     isPaused = false;
                     menu->setWindow(2);
                 }
                 else if (action == PauseAction::Exit)
                 {
+                    recordCurrentRunScore(false);
                     window.close();
                 }
             }
@@ -321,6 +350,51 @@ inline void Game::resetSession()
 
     isPaused = false;
     pauseRequested = false;
+    sessionScore = 0;
+    runScoreSaved = false;
+    lastActiveLevel = 1;
+}
+
+inline std::string Game::getLevelLabel(int lvl, bool victory) const
+{
+    if (victory)
+        return "Victory!";
+    if (lvl == 1)
+        return "Day (Lv 1)";
+    if (lvl == 2)
+        return "Night (Lv 2)";
+    if (lvl == 3)
+        return "Fog (Lv 3)";
+    return "Day (Lv 1)";
+}
+
+inline void Game::recordCurrentRunScore(bool victory)
+{
+    if (!runScoreSaved && sessionScore > 0)
+    {
+        HighscoreManager::recordScore(sessionScore, getLevelLabel(lastActiveLevel, victory));
+        runScoreSaved = true;
+    }
+}
+
+inline void Game::drawScoreHud()
+{
+    scoreHudText.setString("SCORE: " + std::to_string(sessionScore));
+    FloatRect tb = scoreHudText.getLocalBounds();
+    const float padX = 22.f;
+    const float boxW = std::max(210.f, tb.width + padX * 2.f);
+    const float boxH = 54.f;
+    const float rightEdge = pauseMenu.getPauseButtonBounds().left - 18.f;
+    const float boxX = rightEdge - boxW;
+    const float boxY = 26.f;
+
+    scoreHudBox.setSize(Vector2f(boxW, boxH));
+    scoreHudBox.setPosition(boxX, boxY);
+    scoreHudText.setOrigin(tb.left + tb.width * 0.5f, tb.top + tb.height * 0.5f);
+    scoreHudText.setPosition(boxX + boxW * 0.5f, boxY + boxH * 0.5f - 1.f);
+
+    window.draw(scoreHudBox);
+    window.draw(scoreHudText);
 }
 
 inline void Game::updateMusic()
@@ -422,6 +496,11 @@ inline void Game::drawGame()
 
             int savedLevel = saveData.at(45) - '0';
             level_screen = (savedLevel >= 1 && savedLevel <= 3) ? savedLevel : 1;
+            lastActiveLevel = level_screen;
+
+            int savedScore = 0;
+            if (loading >> savedScore && savedScore >= 0)
+                sessionScore = savedScore;
         }
         else
         {
@@ -438,6 +517,8 @@ inline void Game::drawGame()
     {
         if (level_screen == 0)
         {
+            bool fullVictory = (lastActiveLevel == 3 && level3->isWon());
+            recordCurrentRunScore(fullVictory);
             isPaused = false;
             pauseRequested = false;
             level_screen = 1;
@@ -451,12 +532,15 @@ inline void Game::drawGame()
             return;
         }
 
+        lastActiveLevel = level_screen;
+
         if (level_screen == 1)
         {
             level1->draw_level(window, grid_start_point_x, grid_start_point_y, grid_block_size_x, grid_block_size_y, level_scale_x, level_scale_y, Game_grid, sfx_volume, allPlants, level_screen);
             if (!pauseRequested) level1->level_collision_function(sfx_volume, allPlants);
             level1->draw_plants(window, level_scale_x, level_scale_y, grid_block_size_x, grid_block_size_y, grid_start_point_x, grid_start_point_y, Game_grid, sfx_volume, allPlants);
             if (!pauseRequested) level1->placement(window, grid_start_point_x, grid_block_size_x, level_scale_x, grid_start_point_y, grid_block_size_y, level_scale_y, Game_grid, sfx_volume, allPlants);
+            level1->updateScore(sessionScore);
         }
         else if (level_screen == 2)
         {
@@ -464,6 +548,7 @@ inline void Game::drawGame()
             if (!pauseRequested) level2->level_collision_function(sfx_volume, allPlants);
             level2->draw_plants(window, level_scale_x, level_scale_y, grid_block_size_x, grid_block_size_y, grid_start_point_x, grid_start_point_y, Game_grid, sfx_volume, allPlants);
             if (!pauseRequested) level2->placement(window, grid_start_point_x, grid_block_size_x, level_scale_x, grid_start_point_y, grid_block_size_y, level_scale_y, Game_grid, sfx_volume, allPlants);
+            level2->updateScore(sessionScore);
         }
         else if (level_screen == 3)
         {
@@ -471,7 +556,10 @@ inline void Game::drawGame()
             if (!pauseRequested) level3->level_collision_function(sfx_volume, allPlants);
             level3->draw_plants(window, level_scale_x, level_scale_y, grid_block_size_x, grid_block_size_y, grid_start_point_x, grid_start_point_y, Game_grid, sfx_volume, allPlants);
             if (!pauseRequested) level3->placement(window, grid_start_point_x, grid_block_size_x, level_scale_x, grid_start_point_y, grid_block_size_y, level_scale_y, Game_grid, sfx_volume, allPlants);
+            level3->updateScore(sessionScore);
         }
+
+        drawScoreHud();
 
         if (pauseRequested)
         {

@@ -226,9 +226,12 @@ Menu::Menu(float x , float y)
 	highscores_texture = new Texture();
 	highscores_sprite = new Sprite();
 
-	highscores_texture->loadFromFile("assets/Accessories/Notes/Highscores Page.png");
+	highscores_texture->loadFromFile("assets/Accessories/Notes/Highscores Empty Page.png");
 	highscores_sprite->setTexture(*highscores_texture);
 	highscores_sprite->setPosition(credits_x, credits_y);
+	if (!highscores_font.loadFromFile("assets/Fonts/Brianne's Hand.ttf"))
+		highscores_font = font;
+	highscores_loaded = false;
 
 	//////////// Exit Button (Main Menu) ////////////
 	exit_btn_texture.loadFromFile("assets/Accessories/buttons/menubutton.png");
@@ -620,16 +623,107 @@ void Menu::runMainMenu(RenderWindow& window, Sprite& Home_sprite, View& view, in
 	///////////////////////////
 	if (screen == 8)
 	{
+		if (!highscores_loaded)
+		{
+			cached_highscores = HighscoreManager::load();
+			highscores_loaded = true;
+		}
+
 		view.setCenter(960.f, 540.f);
 		window.setView(view);
 		Home_sprite.setPosition(0.f, 0.f);
 
 		window.draw(Home_sprite);
 		window.draw(*highscores_sprite);
+		drawHighscoresPage(window);
 		drawCloseButton(window, view, Home_sprite);
+	}
+	else
+	{
+		highscores_loaded = false;
 	}
 
 	was_mouse_pressed = Mouse::isButtonPressed(Mouse::Left);
+}
+
+void Menu::drawHighscoresPage(RenderWindow& window)
+{
+	const float noteLeft = static_cast<float>(credits_x);
+	const float noteTop = static_cast<float>(credits_y);
+	const float noteCenterX = noteLeft + highscores_sprite->getGlobalBounds().width * 0.5f;
+
+	// Title
+	Text title("Highscores", highscores_font, 74);
+	title.setFillColor(Color(58, 36, 18));
+	FloatRect tb = title.getLocalBounds();
+	title.setOrigin(tb.left + tb.width * 0.5f, tb.top + tb.height * 0.5f);
+	title.setPosition(noteCenterX, noteTop + 92.f);
+	window.draw(title);
+
+	// Subtle ink underline
+	RectangleShape rule(Vector2f(820.f, 3.f));
+	rule.setFillColor(Color(112, 78, 44, 150));
+	rule.setPosition(noteCenterX - 410.f, noteTop + 140.f);
+	window.draw(rule);
+
+	if (cached_highscores.empty())
+	{
+		Text emptyTitle("No highscores yet!", highscores_font, 52);
+		emptyTitle.setFillColor(Color(76, 48, 24));
+		FloatRect eb = emptyTitle.getLocalBounds();
+		emptyTitle.setOrigin(eb.left + eb.width * 0.5f, eb.top + eb.height * 0.5f);
+		emptyTitle.setPosition(noteCenterX, noteTop + 345.f);
+		window.draw(emptyTitle);
+
+		Text emptySub("Defend your lawn to set your first record.", highscores_font, 36);
+		emptySub.setFillColor(Color(108, 74, 42));
+		FloatRect sb = emptySub.getLocalBounds();
+		emptySub.setOrigin(sb.left + sb.width * 0.5f, sb.top + sb.height * 0.5f);
+		emptySub.setPosition(noteCenterX, noteTop + 415.f);
+		window.draw(emptySub);
+		return;
+	}
+
+	// Column layout inside the parchment note (note width = 1450, centered at 960)
+	const float colRankX  = noteLeft + 275.f;
+	const float colScoreX = noteLeft + 445.f;
+	const float colStageX = noteLeft + 740.f;
+	const float colDateX  = noteLeft + 1015.f;
+	const float headerY   = noteTop + 162.f;
+
+	auto drawCell = [&](const std::string& str, float x, float y, unsigned int size, Color col)
+	{
+		Text t(str, highscores_font, size);
+		t.setFillColor(col);
+		t.setPosition(x, y);
+		window.draw(t);
+	};
+
+	const Color headerColor(115, 76, 40);
+	drawCell("Rank",  colRankX,  headerY, 34, headerColor);
+	drawCell("Score", colScoreX, headerY, 34, headerColor);
+	drawCell("Stage", colStageX, headerY, 34, headerColor);
+	drawCell("Date",  colDateX,  headerY, 34, headerColor);
+
+	const float startY = noteTop + 220.f;
+	const float rowStep = 60.f;
+
+	for (size_t i = 0; i < cached_highscores.size(); ++i)
+	{
+		const auto& entry = cached_highscores[i];
+		float y = startY + static_cast<float>(i) * rowStep;
+
+		Color rowColor = Color(58, 38, 22);
+		if (i == 0)
+			rowColor = Color(148, 82, 12);
+		else if (i == 1 || i == 2)
+			rowColor = Color(86, 50, 20);
+
+		drawCell("#" + std::to_string(i + 1), colRankX, y, 40, rowColor);
+		drawCell(std::to_string(entry.score), colScoreX, y, 40, rowColor);
+		drawCell(entry.levelLabel, colStageX, y, 38, rowColor);
+		drawCell(entry.date, colDateX, y, 34, Color(102, 72, 44));
+	}
 }
 
 //Destructor

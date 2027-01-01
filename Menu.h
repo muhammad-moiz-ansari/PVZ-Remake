@@ -1,6 +1,8 @@
 #pragma once
 #include <iostream>
+#include <vector>
 #include <SFML/Graphics.hpp>
+#include "HighscoreManager.h"
 using namespace std;
 using namespace sf;
 
@@ -80,6 +82,9 @@ private:
 	/////////// Highscores //////////////
 	sf::Texture* highscores_texture;
 	sf::Sprite* highscores_sprite;
+	sf::Font highscores_font;
+	std::vector<HighscoreEntry> cached_highscores;
+	bool highscores_loaded;
 
 	// Exit button on Main Menu (using menubutton.png)
 	sf::Texture exit_btn_texture;
@@ -94,6 +99,7 @@ private:
 	bool was_mouse_pressed;
 
 	void drawCloseButton(RenderWindow& window, View& view, Sprite& Home_sprite);
+	void drawHighscoresPage(RenderWindow& window);
 
 public:
 	Menu(float x = 1920, float y = 1080);

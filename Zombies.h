@@ -16,6 +16,7 @@ public:
 	int health = 10;
 
 	bool cherry_burn = false;
+	bool scoreAwarded = false;
 
 	Texture walkTex;
 	Texture walkTex_2;
@@ -466,6 +467,7 @@ public:
 	int health = 30;
 
 	bool cherry_burn = false;
+	bool scoreAwarded = false;
 
 	Texture walkTex;
 	Texture walkTex_2;
@@ -929,6 +931,7 @@ public:
 	int health = 20;
 
 	bool cherry_burn = false;
+	bool scoreAwarded = false;
 	bool inAir = true;
 
 	Texture walkTex;

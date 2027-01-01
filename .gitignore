@@ -364,4 +364,5 @@ FodyWeavers.xsd
 
 # Game save data
 savegame.dat
+highscores.dat
 Text.txt
