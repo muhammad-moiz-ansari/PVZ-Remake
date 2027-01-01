@@ -12,11 +12,12 @@ enum class PauseAction
     Exit
 };
 
-// PvZ-styled gravestone pause modal + top-right pause icon button.
+// PvZ-styled gravestone pause modal (using menubutton.png) + top-right pause icon button.
 class PauseMenu
 {
 private:
     sf::Font pvzFont;
+    sf::Texture menuBtnTex;
     sf::Texture pauseBtnTex;
     sf::Sprite pauseBtnSprite;
     sf::Texture backdropTex;
@@ -24,40 +25,54 @@ private:
     bool hasBackdrop = false;
     bool inSettings = false;
 
-    void drawStoneButton(sf::RenderWindow& window, const sf::FloatRect& rect, const std::string& label, const sf::Vector2f& mousePos, unsigned int charSize = 42)
+    // Smooth hover animation scales
+    float pauseIconScale = 1.4f;
+    float btnScales[8] = { 1.f, 1.f, 1.f, 1.f, 1.f, 1.f, 1.f, 1.f };
+
+    static float lerp(float a, float b, float t)
+    {
+        return a + (b - a) * t;
+    }
+
+    void drawMenuButton(sf::RenderWindow& window, int id, const sf::FloatRect& rect, const std::string& label, const sf::Vector2f& mousePos, unsigned int charSize = 40)
     {
         bool hovered = rect.contains(mousePos);
+        bool pressed = hovered && sf::Mouse::isButtonPressed(sf::Mouse::Left);
+        float targetScale = pressed ? 0.97f : (hovered ? 1.05f : 1.0f);
+        btnScales[id] = lerp(btnScales[id], targetScale, 0.22f);
+        float s = btnScales[id];
 
-        // Outer dark border
-        sf::RectangleShape outer(sf::Vector2f(rect.width, rect.height));
-        outer.setPosition(rect.left, rect.top);
-        outer.setFillColor(hovered ? sf::Color(102, 105, 140) : sf::Color(78, 80, 108));
-        outer.setOutlineThickness(3.f);
-        outer.setOutlineColor(sf::Color(28, 29, 42));
-        window.draw(outer);
+        float cx = rect.left + rect.width * 0.5f;
+        float cy = rect.top + rect.height * 0.5f;
 
-        // Top-left inner bevel highlight
-        sf::RectangleShape topBevel(sf::Vector2f(rect.width - 6.f, 4.f));
-        topBevel.setPosition(rect.left + 3.f, rect.top + 3.f);
-        topBevel.setFillColor(hovered ? sf::Color(145, 148, 186) : sf::Color(115, 118, 152));
-        window.draw(topBevel);
+        // Subtle drop shadow
+        sf::RectangleShape shadow(sf::Vector2f(rect.width * s, rect.height * s));
+        shadow.setOrigin(rect.width * s * 0.5f, rect.height * s * 0.5f);
+        shadow.setPosition(cx, cy + 5.f);
+        shadow.setFillColor(sf::Color(0, 0, 0, hovered ? 115 : 80));
+        window.draw(shadow);
 
-        // Bottom inner shadow
-        sf::RectangleShape botBevel(sf::Vector2f(rect.width - 6.f, 4.f));
-        botBevel.setPosition(rect.left + 3.f, rect.top + rect.height - 7.f);
-        botBevel.setFillColor(sf::Color(46, 48, 68));
-        window.draw(botBevel);
+        // Textured menubutton.png sprite scaled to rect
+        sf::Sprite btn(menuBtnTex);
+        sf::Vector2u texSize = menuBtnTex.getSize();
+        if (texSize.x > 0 && texSize.y > 0)
+        {
+            btn.setOrigin(texSize.x * 0.5f, texSize.y * 0.5f);
+            btn.setScale((rect.width / static_cast<float>(texSize.x)) * s, (rect.height / static_cast<float>(texSize.y)) * s);
+            btn.setPosition(cx, cy);
+            btn.setColor(hovered ? sf::Color(255, 255, 255, 255) : sf::Color(228, 228, 238, 255));
+            window.draw(btn);
+        }
 
-        // PvZ bright green button label with dark outline
+        // PvZ bright green label over menubutton.png
         sf::Text txt(label, pvzFont, charSize);
-        txt.setFillColor(hovered ? sf::Color(92, 245, 92) : sf::Color(52, 212, 52));
+        txt.setFillColor(hovered ? sf::Color(115, 255, 110) : sf::Color(56, 218, 56));
         txt.setOutlineColor(sf::Color(14, 22, 14));
         txt.setOutlineThickness(2.5f);
         sf::FloatRect b = txt.getLocalBounds();
-        txt.setPosition(
-            rect.left + (rect.width - b.width) * 0.5f - b.left,
-            rect.top + (rect.height - b.height) * 0.5f - b.top
-        );
+        txt.setOrigin(b.left + b.width * 0.5f, b.top + b.height * 0.5f);
+        txt.setScale(s, s);
+        txt.setPosition(cx, cy - 2.f);
         window.draw(txt);
     }
 
@@ -155,7 +170,7 @@ private:
         window.draw(titleText);
     }
 
-    void drawVolumeRow(sf::RenderWindow& window, float x, float y, const std::string& label, int value, const sf::Vector2f& mousePos)
+    void drawVolumeRow(sf::RenderWindow& window, int minusId, int plusId, float x, float y, const std::string& label, int value, const sf::Vector2f& mousePos)
     {
         sf::Text lbl(label, pvzFont, 34);
         lbl.setFillColor(sf::Color(232, 196, 85));
@@ -166,19 +181,19 @@ private:
 
         sf::Text pct(std::to_string(value) + "%", pvzFont, 30);
         pct.setFillColor(sf::Color(220, 224, 240));
-        pct.setPosition(x + 470.f, y + 4.f);
+        pct.setPosition(x + 468.f, y + 4.f);
         window.draw(pct);
 
         float barY = y + 52.f;
-        drawStoneButton(window, sf::FloatRect(x, barY, 64.f, 52.f), "-", mousePos, 40);
-        drawStoneButton(window, sf::FloatRect(x + 476.f, barY, 64.f, 52.f), "+", mousePos, 40);
+        drawMenuButton(window, minusId, sf::FloatRect(x, barY, 68.f, 54.f), "-", mousePos, 40);
+        drawMenuButton(window, plusId, sf::FloatRect(x + 472.f, barY, 68.f, 54.f), "+", mousePos, 40);
 
         // 10-segment volume bar
         int filled = value / 10;
         for (int i = 0; i < 10; ++i)
         {
-            sf::RectangleShape seg(sf::Vector2f(32.f, 36.f));
-            seg.setPosition(x + 82.f + i * 38.f, barY + 8.f);
+            sf::RectangleShape seg(sf::Vector2f(31.f, 36.f));
+            seg.setPosition(x + 84.f + i * 37.5f, barY + 9.f);
             seg.setFillColor(i < filled ? sf::Color(58, 214, 58) : sf::Color(48, 50, 70));
             seg.setOutlineThickness(2.f);
             seg.setOutlineColor(sf::Color(18, 20, 30));
@@ -190,16 +205,21 @@ public:
     PauseMenu()
     {
         pvzFont.loadFromFile("assets/Fonts/Dwarven PVZ Font.ttf");
+        menuBtnTex.loadFromFile("assets/Accessories/buttons/menubutton.png");
         pauseBtnTex.loadFromFile("assets/Accessories/buttons/pause.png");
+
         pauseBtnSprite.setTexture(pauseBtnTex);
-        pauseBtnSprite.setScale(1.4f, 1.4f);
-        float btnW = pauseBtnTex.getSize().x * 1.4f;
-        pauseBtnSprite.setPosition(1920.f - btnW - 20.f, 20.f);
+        sf::Vector2u sz = pauseBtnTex.getSize();
+        pauseBtnSprite.setOrigin(sz.x * 0.5f, sz.y * 0.5f);
+        pauseBtnSprite.setScale(pauseIconScale, pauseIconScale);
+        pauseBtnSprite.setPosition(1920.f - sz.x * 0.7f - 24.f, sz.y * 0.7f + 24.f);
     }
 
     void open(const sf::RenderWindow& window)
     {
         inSettings = false;
+        for (float& s : btnScales) s = 1.f;
+
         sf::Vector2u sz = window.getSize();
         if (sz.x > 0 && sz.y > 0)
         {
@@ -223,7 +243,9 @@ public:
     {
         sf::Vector2f mousePos = window.mapPixelToCoords(sf::Mouse::getPosition(window));
         bool hovered = pauseBtnSprite.getGlobalBounds().contains(mousePos);
-        pauseBtnSprite.setColor(hovered ? sf::Color(255, 255, 255, 255) : sf::Color(235, 235, 235, 230));
+        pauseIconScale = lerp(pauseIconScale, hovered ? 1.56f : 1.4f, 0.22f);
+        pauseBtnSprite.setScale(pauseIconScale, pauseIconScale);
+        pauseBtnSprite.setColor(hovered ? sf::Color(255, 255, 255, 255) : sf::Color(232, 232, 232, 230));
         window.draw(pauseBtnSprite);
     }
 
@@ -237,17 +259,17 @@ public:
         if (!inSettings)
         {
             const float btnW = 460.f;
-            const float btnH = 74.f;
+            const float btnH = 78.f;
             const float btnX = x + (w - btnW) * 0.5f;
 
-            if (sf::FloatRect(btnX, y + 165.f, btnW, btnH).contains(mousePos))
+            if (sf::FloatRect(btnX, y + 162.f, btnW, btnH).contains(mousePos))
                 return PauseAction::Resume;
-            if (sf::FloatRect(btnX, y + 260.f, btnW, btnH).contains(mousePos))
+            if (sf::FloatRect(btnX, y + 258.f, btnW, btnH).contains(mousePos))
             {
                 inSettings = true;
                 return PauseAction::None;
             }
-            if (sf::FloatRect(btnX, y + 355.f, btnW, btnH).contains(mousePos))
+            if (sf::FloatRect(btnX, y + 354.f, btnW, btnH).contains(mousePos))
                 return PauseAction::MainMenu;
             if (sf::FloatRect(btnX, y + 450.f, btnW, btnH).contains(mousePos))
                 return PauseAction::Exit;
@@ -256,17 +278,17 @@ public:
         {
             const float rowX = x + 90.f;
             // Music - / +
-            if (sf::FloatRect(rowX, y + 217.f, 64.f, 52.f).contains(mousePos))
+            if (sf::FloatRect(rowX, y + 217.f, 68.f, 54.f).contains(mousePos))
                 bg_volume = std::max(0, bg_volume - 10);
-            else if (sf::FloatRect(rowX + 476.f, y + 217.f, 64.f, 52.f).contains(mousePos))
+            else if (sf::FloatRect(rowX + 472.f, y + 217.f, 68.f, 54.f).contains(mousePos))
                 bg_volume = std::min(100, bg_volume + 10);
             // SFX - / +
-            else if (sf::FloatRect(rowX, y + 357.f, 64.f, 52.f).contains(mousePos))
+            else if (sf::FloatRect(rowX, y + 357.f, 68.f, 54.f).contains(mousePos))
                 sfx_volume = std::max(0, sfx_volume - 10);
-            else if (sf::FloatRect(rowX + 476.f, y + 357.f, 64.f, 52.f).contains(mousePos))
+            else if (sf::FloatRect(rowX + 472.f, y + 357.f, 68.f, 54.f).contains(mousePos))
                 sfx_volume = std::min(100, sfx_volume + 10);
             // Back button
-            else if (sf::FloatRect(x + (w - 360.f) * 0.5f, y + 465.f, 360.f, 74.f).contains(mousePos))
+            else if (sf::FloatRect(x + (w - 360.f) * 0.5f, y + 462.f, 360.f, 78.f).contains(mousePos))
                 inSettings = false;
         }
 
@@ -293,22 +315,22 @@ public:
             drawGravestoneFrame(window, x, y, w, h, "PAUSED");
 
             const float btnW = 460.f;
-            const float btnH = 74.f;
+            const float btnH = 78.f;
             const float btnX = x + (w - btnW) * 0.5f;
 
-            drawStoneButton(window, sf::FloatRect(btnX, y + 165.f, btnW, btnH), "RESUME", mousePos);
-            drawStoneButton(window, sf::FloatRect(btnX, y + 260.f, btnW, btnH), "SETTINGS", mousePos);
-            drawStoneButton(window, sf::FloatRect(btnX, y + 355.f, btnW, btnH), "MAIN MENU", mousePos);
-            drawStoneButton(window, sf::FloatRect(btnX, y + 450.f, btnW, btnH), "EXIT", mousePos);
+            drawMenuButton(window, 0, sf::FloatRect(btnX, y + 162.f, btnW, btnH), "RESUME", mousePos);
+            drawMenuButton(window, 1, sf::FloatRect(btnX, y + 258.f, btnW, btnH), "SETTINGS", mousePos);
+            drawMenuButton(window, 2, sf::FloatRect(btnX, y + 354.f, btnW, btnH), "MAIN MENU", mousePos);
+            drawMenuButton(window, 3, sf::FloatRect(btnX, y + 450.f, btnW, btnH), "EXIT", mousePos);
         }
         else
         {
             drawGravestoneFrame(window, x, y, w, h, "SETTINGS");
 
             const float rowX = x + 90.f;
-            drawVolumeRow(window, rowX, y + 165.f, "Music Volume", bg_volume, mousePos);
-            drawVolumeRow(window, rowX, y + 305.f, "SFX Volume", sfx_volume, mousePos);
-            drawStoneButton(window, sf::FloatRect(x + (w - 360.f) * 0.5f, y + 465.f, 360.f, 74.f), "BACK", mousePos);
+            drawVolumeRow(window, 4, 5, rowX, y + 165.f, "Music Volume", bg_volume, mousePos);
+            drawVolumeRow(window, 6, 7, rowX, y + 305.f, "SFX Volume", sfx_volume, mousePos);
+            drawMenuButton(window, 0, sf::FloatRect(x + (w - 360.f) * 0.5f, y + 462.f, 360.f, 78.f), "BACK", mousePos);
         }
     }
 };

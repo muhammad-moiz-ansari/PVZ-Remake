@@ -81,6 +81,20 @@ private:
 	sf::Texture* highscores_texture;
 	sf::Sprite* highscores_sprite;
 
+	// Exit button on Main Menu (using menubutton.png)
+	sf::Texture exit_btn_texture;
+	sf::Sprite exit_btn_sprite;
+	sf::Text exit_btn_text;
+	float exit_btn_x, exit_btn_y;
+
+	// Smooth hover animation state
+	float button_scales[7];
+	float options_scales[8];
+	float close_btn_scale;
+	bool was_mouse_pressed;
+
+	void drawCloseButton(RenderWindow& window, View& view, Sprite& Home_sprite);
+
 public:
 	Menu(float x = 1920, float y = 1080);
 
@@ -110,6 +124,7 @@ public:
 	void checkOptionsMousePosition(RenderWindow& window, int& sfx_volume, int& bg_volume);
 	void scrollingInstructions(View& view, RenderWindow& window, Event& events, Sprite& home_s);
 	void scrollingCredits(View& view, RenderWindow& window, Event& events, Sprite& home_s);
+	void returnToMainMenu(View& view, Sprite& home_s);
 
 	void runMainMenu(RenderWindow& window, Sprite& Home_sprite, View& view, int& sfx_volume, int& bg_volume);
 

@@ -1,6 +1,12 @@
 #include <iostream>
+#include <algorithm>
 #include "Menu.h"
 using namespace sf;
+
+static float menuLerp(float a, float b, float t)
+{
+	return a + (b - a) * t;
+}
 
 /*
 	Windows:
@@ -195,7 +201,10 @@ Menu::Menu(float x , float y)
 	instructions_sprite->setTexture(*instructions_texture);
 	instructions_sprite->setPosition(instructions_x, instructions_y);
 
-	escape_text = new Text("Press E to go to Main Menu", font, charsize);
+	escape_text = new Text("Press Esc or click X to return", font, 36);
+	escape_text->setFillColor(Color(232, 196, 85));
+	escape_text->setOutlineColor(Color(18, 16, 10));
+	escape_text->setOutlineThickness(2.f);
 	escape_text->setPosition(charx, chary);
 
 	/////////////////////
@@ -215,11 +224,28 @@ Menu::Menu(float x , float y)
 
 	//////////// Highscores ////////////
 	highscores_texture = new Texture();
-	highscores_sprite=new Sprite();
+	highscores_sprite = new Sprite();
 
 	highscores_texture->loadFromFile("assets/Accessories/Notes/Highscores Page.png");
 	highscores_sprite->setTexture(*highscores_texture);
 	highscores_sprite->setPosition(credits_x, credits_y);
+
+	//////////// Exit Button (Main Menu) ////////////
+	exit_btn_texture.loadFromFile("assets/Accessories/buttons/menubutton.png");
+	exit_btn_sprite.setTexture(exit_btn_texture);
+	exit_btn_x = static_cast<float>(linex + linegapx * 2);
+	exit_btn_y = static_cast<float>(line2y + linegapy);
+	exit_btn_text.setFont(font);
+	exit_btn_text.setString("EXIT");
+	exit_btn_text.setCharacterSize(42);
+	exit_btn_text.setFillColor(Color(56, 218, 56));
+	exit_btn_text.setOutlineColor(Color(14, 22, 14));
+	exit_btn_text.setOutlineThickness(2.5f);
+
+	for (int i = 0; i < 7; ++i) button_scales[i] = 1.0f;
+	for (int i = 0; i < 8; ++i) options_scales[i] = 1.0f;
+	close_btn_scale = 1.0f;
+	was_mouse_pressed = false;
 }
 
 //Setters:
@@ -290,171 +316,189 @@ void Menu::drawMenu()
 
 }
 
+void Menu::returnToMainMenu(View& view, Sprite& home_s)
+{
+	screen = 2;
+	view.setCenter(960.f, 540.f);
+	home_s.setPosition(0.f, 0.f);
+}
+
+void Menu::drawCloseButton(RenderWindow& window, View& view, Sprite& Home_sprite)
+{
+	float viewLeft = view.getCenter().x - 960.f;
+	float viewTop = view.getCenter().y - 540.f;
+
+	// Keep hint pinned to top-left of viewport while scrolling
+	escape_text->setPosition(viewLeft + 24.f, viewTop + 20.f);
+	window.draw(*escape_text);
+
+	// Small PvZ stone cross (X) button pinned to top-right of viewport
+	const float size = 54.f;
+	float cx = viewLeft + 1920.f - 52.f;
+	float cy = viewTop + 48.f;
+	FloatRect hitRect(cx - size * 0.5f, cy - size * 0.5f, size, size);
+
+	Vector2f mousePos = window.mapPixelToCoords(Mouse::getPosition(window), view);
+	bool hovered = hitRect.contains(mousePos);
+	bool mouseDown = Mouse::isButtonPressed(Mouse::Left);
+	bool justClicked = mouseDown && !was_mouse_pressed;
+
+	float targetScale = (hovered && mouseDown) ? 0.94f : (hovered ? 1.12f : 1.0f);
+	close_btn_scale = menuLerp(close_btn_scale, targetScale, 0.25f);
+	float s = close_btn_scale;
+
+	RectangleShape box(Vector2f(size, size));
+	box.setOrigin(size * 0.5f, size * 0.5f);
+	box.setPosition(cx, cy);
+	box.setScale(s, s);
+	box.setFillColor(hovered ? Color(175, 52, 52) : Color(92, 94, 124));
+	box.setOutlineThickness(3.f);
+	box.setOutlineColor(Color(24, 25, 38));
+	window.draw(box);
+
+	// Crisp X cross bars
+	RectangleShape bar1(Vector2f(30.f, 5.5f));
+	bar1.setOrigin(15.f, 2.75f);
+	bar1.setPosition(cx, cy);
+	bar1.setRotation(45.f);
+	bar1.setScale(s, s);
+	bar1.setFillColor(hovered ? Color(255, 240, 200) : Color(235, 235, 245));
+	window.draw(bar1);
+
+	RectangleShape bar2(Vector2f(30.f, 5.5f));
+	bar2.setOrigin(15.f, 2.75f);
+	bar2.setPosition(cx, cy);
+	bar2.setRotation(-45.f);
+	bar2.setScale(s, s);
+	bar2.setFillColor(hovered ? Color(255, 240, 200) : Color(235, 235, 245));
+	window.draw(bar2);
+
+	if (hovered && justClicked)
+	{
+		returnToMainMenu(view, Home_sprite);
+	}
+}
+
 void Menu::checkMenuMousePosition(RenderWindow& window)
 {
-	static bool cursor = 0;
+	Vector2f mousePos = window.mapPixelToCoords(Mouse::getPosition(window));
+	bool mouseDown = Mouse::isButtonPressed(Mouse::Left);
+	bool justClicked = mouseDown && !was_mouse_pressed;
 
-	//New Game
-	if (Mouse::getPosition(window).x > linex + linegapx * 0 && Mouse::getPosition(window).x < linex + linegapx * 0 + button_length &&
-		Mouse::getPosition(window).y>line1y && Mouse::getPosition(window).y < line1y + button_height &&
-		Mouse::isButtonPressed(Mouse::Left))
+	const float bx[6] = {
+		static_cast<float>(linex + linegapx * 0),
+		static_cast<float>(linex + linegapx * 2),
+		static_cast<float>(linex + linegapx * 4),
+		static_cast<float>(linex + linegapx * 0),
+		static_cast<float>(linex + linegapx * 2),
+		static_cast<float>(linex + linegapx * 4)
+	};
+	const float by[6] = {
+		static_cast<float>(line1y), static_cast<float>(line1y), static_cast<float>(line1y),
+		static_cast<float>(line2y), static_cast<float>(line2y), static_cast<float>(line2y)
+	};
+	const int targets[6] = { 3, 4, 5, 6, 7, 8 };
+
+	for (int i = 0; i < numbuttons; ++i)
 	{
-		screen = 3;
+		FloatRect r(bx[i], by[i], static_cast<float>(button_length), static_cast<float>(button_height));
+		bool hovered = r.contains(mousePos);
+		float targetScale = (hovered && mouseDown) ? 0.97f : (hovered ? 1.06f : 1.0f);
+		button_scales[i] = menuLerp(button_scales[i], targetScale, 0.22f);
+
+		FloatRect lb = buttons_sprite[i].getLocalBounds();
+		buttons_sprite[i].setOrigin(lb.width * 0.5f, lb.height * 0.5f);
+		buttons_sprite[i].setPosition(bx[i] + lb.width * 0.5f, by[i] + lb.height * 0.5f);
+		buttons_sprite[i].setScale(button_scales[i], button_scales[i]);
+		buttons_sprite[i].setColor(hovered ? Color(255, 255, 255) : Color(228, 228, 234));
+
+		if (hovered && justClicked)
+		{
+			screen = targets[i];
+		}
 	}
 
-	//Continue
-	if (Mouse::getPosition(window).x > linex + linegapx * 2 && Mouse::getPosition(window).x < linex + linegapx * 2 + button_length &&
-		Mouse::getPosition(window).y>line1y && Mouse::getPosition(window).y < line1y + button_height &&
-		Mouse::isButtonPressed(Mouse::Left))
+	// Exit button (centered below row 2)
+	FloatRect exitRect(exit_btn_x, exit_btn_y, static_cast<float>(button_length), static_cast<float>(button_height));
+	bool exitHovered = exitRect.contains(mousePos);
+	float exitTarget = (exitHovered && mouseDown) ? 0.97f : (exitHovered ? 1.06f : 1.0f);
+	button_scales[6] = menuLerp(button_scales[6], exitTarget, 0.22f);
+
+	float s = button_scales[6];
+	Vector2u texSz = exit_btn_texture.getSize();
+	if (texSz.x > 0 && texSz.y > 0)
 	{
-		screen = 4;
+		exit_btn_sprite.setOrigin(texSz.x * 0.5f, texSz.y * 0.5f);
+		exit_btn_sprite.setScale((static_cast<float>(button_length) / texSz.x) * s, (static_cast<float>(button_height) / texSz.y) * s);
+		exit_btn_sprite.setPosition(exit_btn_x + button_length * 0.5f, exit_btn_y + button_height * 0.5f);
+		exit_btn_sprite.setColor(exitHovered ? Color(255, 255, 255) : Color(228, 228, 234));
 	}
 
-	//Options
-	if (Mouse::getPosition(window).x > linex + linegapx * 4 && Mouse::getPosition(window).x < linex + linegapx * 4 + button_length &&
-		Mouse::getPosition(window).y>line1y && Mouse::getPosition(window).y < line1y + button_height &&
-		Mouse::isButtonPressed(Mouse::Left))
-	{
-		screen = 5;
-	}
+	FloatRect tb = exit_btn_text.getLocalBounds();
+	exit_btn_text.setOrigin(tb.left + tb.width * 0.5f, tb.top + tb.height * 0.5f);
+	exit_btn_text.setScale(s, s);
+	exit_btn_text.setPosition(exit_btn_x + button_length * 0.5f, exit_btn_y + button_height * 0.5f - 2.f);
+	exit_btn_text.setFillColor(exitHovered ? Color(115, 255, 110) : Color(56, 218, 56));
 
-	//Instructions
-	if (Mouse::getPosition(window).x > linex + linegapx * 0 && Mouse::getPosition(window).x < linex + linegapx * 0 + button_length &&
-		Mouse::getPosition(window).y>line2y && Mouse::getPosition(window).y < line2y + button_height &&
-		Mouse::isButtonPressed(Mouse::Left))
+	if (exitHovered && justClicked)
 	{
-		screen = 6;
-	}
-
-	//Credits
-	if (Mouse::getPosition(window).x > linex + linegapx * 2 && Mouse::getPosition(window).x < linex + linegapx * 2 + button_length &&
-		Mouse::getPosition(window).y>line2y && Mouse::getPosition(window).y < line2y + button_height &&
-		Mouse::isButtonPressed(Mouse::Left))
-	{
-		screen = 7;
-	}
-
-	//Highscores
-	if (Mouse::getPosition(window).x > linex + linegapx * 4 && Mouse::getPosition(window).x < linex + linegapx * 4 + button_length &&
-		Mouse::getPosition(window).y>line2y && Mouse::getPosition(window).y < line2y + button_height &&
-		Mouse::isButtonPressed(Mouse::Left))
-	{
-		screen = 8;
+		window.close();
 	}
 }
 
 void Menu::checkOptionsMousePosition(RenderWindow& window, int& sfx_volume, int& bg_volume)
 {
-	static bool cursorb = 0;
-	static bool cursormp = 0;
-	static bool cursormn = 0;
-	static bool cursorsp = 0;
-	static bool cursorsm = 0;
+	Vector2f mousePos = window.mapPixelToCoords(Mouse::getPosition(window));
+	bool mouseDown = Mouse::isButtonPressed(Mouse::Left);
+	bool justClicked = mouseDown && !was_mouse_pressed;
 
-	//Back
-	if (Mouse::getPosition(window).x > options_backx && Mouse::getPosition(window).x < options_backx + button_length &&
-		Mouse::getPosition(window).y > options_backy && Mouse::getPosition(window).y < options_backy + button_height &&
-		Mouse::isButtonPressed(Mouse::Left))
+	// Sync cursors with current volumes (keeps Main Menu Options & Pause Settings in sync)
+	options_cursor_m = std::max(0, std::min(options_cursor_l, bg_volume / 10));
+	options_cursor_s = std::max(0, std::min(options_cursor_l, sfx_volume / 10));
+
+	// Interactive options button rects (indices 1..5 in options_sprite)
+	const FloatRect optRects[5] = {
+		FloatRect(static_cast<float>(options_x + options_gapx), static_cast<float>(options_y), static_cast<float>(options_pm_size), static_cast<float>(options_pm_size)),               // 1: music +
+		FloatRect(static_cast<float>(options_x + options_gapx), static_cast<float>(options_y + options_gapy), static_cast<float>(options_pm_size), static_cast<float>(options_pm_size)), // 2: sound +
+		FloatRect(static_cast<float>(options_x), static_cast<float>(options_y), static_cast<float>(options_pm_size), static_cast<float>(options_pm_size)),                              // 3: music -
+		FloatRect(static_cast<float>(options_x), static_cast<float>(options_y + options_gapy), static_cast<float>(options_pm_size), static_cast<float>(options_pm_size)),               // 4: sound -
+		FloatRect(static_cast<float>(options_backx), static_cast<float>(options_backy), static_cast<float>(button_length), static_cast<float>(button_height))                           // 5: back
+	};
+
+	for (int k = 0; k < 5; ++k)
 	{
-		if (!cursorb)
-		{
-			screen = 2;
+		int idx = k + 1;
+		bool hovered = optRects[k].contains(mousePos);
+		float hoverScale = (idx == 5) ? 1.06f : 1.12f;
+		float targetScale = (hovered && mouseDown) ? 0.94f : (hovered ? hoverScale : 1.0f);
+		options_scales[idx] = menuLerp(options_scales[idx], targetScale, 0.24f);
 
-			cursorb = true;
+		FloatRect lb = options_sprite[idx].getLocalBounds();
+		options_sprite[idx].setOrigin(lb.width * 0.5f, lb.height * 0.5f);
+		options_sprite[idx].setPosition(optRects[k].left + lb.width * 0.5f, optRects[k].top + lb.height * 0.5f);
+		options_sprite[idx].setScale(options_scales[idx], options_scales[idx]);
+		options_sprite[idx].setColor(hovered ? Color(255, 255, 255) : Color(228, 228, 234));
+
+		if (hovered && justClicked)
+		{
+			if (idx == 1) bg_volume = std::min(100, bg_volume + 10);
+			else if (idx == 3) bg_volume = std::max(0, bg_volume - 10);
+			else if (idx == 2) sfx_volume = std::min(100, sfx_volume + 10);
+			else if (idx == 4) sfx_volume = std::max(0, sfx_volume - 10);
+			else if (idx == 5) screen = 2;
 		}
 	}
-	else
-		cursorb = false;
 
-	//Music Plus
-	if (Mouse::getPosition(window).x > options_x + options_gapx && Mouse::getPosition(window).x < options_x + options_gapx + options_pm_size &&
-		Mouse::getPosition(window).y > options_y && Mouse::getPosition(window).y < options_y + options_pm_size &&
-		Mouse::isButtonPressed(Mouse::Left))
-	{
-		if (!cursormp)
-		{
-			if (options_cursor_m < options_cursor_l)
-			{
-				++options_cursor_m;
-				bg_volume += 20;
-			}
-
-			options_sprite[6].setPosition(options_musicx + (options_cursor_m * options_cursor_jump), options_musicy);
-
-			cursormp = true;
-		}
-	}
-	else
-		cursormp = false;
-
-	//Music Minus
-	if (Mouse::getPosition(window).x > options_x && Mouse::getPosition(window).x < options_x + options_pm_size &&
-		Mouse::getPosition(window).y > options_y && Mouse::getPosition(window).y < options_y + options_pm_size &&
-		Mouse::isButtonPressed(Mouse::Left))
-	{
-		if (!cursormn)
-		{
-			if (options_cursor_m > 0)
-			{
-				--options_cursor_m;
-				bg_volume -= 20;
-			}
-			options_sprite[6].setPosition(options_musicx + (options_cursor_m * options_cursor_jump), options_musicy);
-
-			cursormn = true;
-		}
-	}
-	else
-		cursormn = false;
-
-	//Sound Plus
-	if (Mouse::getPosition(window).x > options_x + options_gapx && Mouse::getPosition(window).x < options_x + options_gapx + options_pm_size &&
-		Mouse::getPosition(window).y > options_y + options_gapy && Mouse::getPosition(window).y < options_y + options_gapy + options_pm_size &&
-		Mouse::isButtonPressed(Mouse::Left))
-	{
-		if (!cursorsp)
-		{
-			if (options_cursor_s < options_cursor_l)
-			{
-				++options_cursor_s;
-				sfx_volume += 20;
-			}
-			options_sprite[7].setPosition(options_soundx + (options_cursor_s * options_cursor_jump), options_soundy);
-
-			cursorsp = true;
-		}
-	}
-	else
-		cursorsp = false;
-
-	//Sound Minus
-	if (Mouse::getPosition(window).x > options_x && Mouse::getPosition(window).x < options_x + options_pm_size &&
-		Mouse::getPosition(window).y > options_y + options_gapy && Mouse::getPosition(window).y < options_y + options_gapy + options_pm_size &&
-		Mouse::isButtonPressed(Mouse::Left))
-	{
-		if (!cursorsm)
-		{
-			if (options_cursor_s > 0)
-			{
-				--options_cursor_s;
-				sfx_volume -= 20;
-			}
-			options_sprite[7].setPosition(options_soundx + (options_cursor_s * options_cursor_jump), options_soundy);
-
-			cursorsm = true;
-		}
-	}
-	else
-		cursorsm = false;
+	options_cursor_m = std::max(0, std::min(options_cursor_l, bg_volume / 10));
+	options_cursor_s = std::max(0, std::min(options_cursor_l, sfx_volume / 10));
+	options_sprite[6].setPosition(static_cast<float>(options_musicx + (options_cursor_m * options_cursor_jump)), static_cast<float>(options_musicy));
+	options_sprite[7].setPosition(static_cast<float>(options_soundx + (options_cursor_s * options_cursor_jump)), static_cast<float>(options_soundy));
 }
 
 void Menu::scrollingInstructions(View& view, RenderWindow& window, Event& events, Sprite& home_s)
 {
-	float scrollspeed = 8;
-
-	float viewposx = view.getCenter().x;
+	float scrollspeed = 32.f;
 	float viewposy = view.getCenter().y;
-
 
 	if (events.type == Event::MouseWheelScrolled)
 	{
@@ -463,21 +507,11 @@ void Menu::scrollingInstructions(View& view, RenderWindow& window, Event& events
 		else if (events.mouseWheelScroll.delta < 0 && viewposy < 4180)
 			view.move(0, +scrollspeed);
 	}
-	if (Keyboard::isKeyPressed(Keyboard::E))
-	{
-		screen = 2;
-		view.setCenter(1920 / 2, 1080 / 2);
-		float viewposx = view.getCenter().x;
-		float viewposy = view.getCenter().y;
-		home_s.setPosition(viewposx - 960, viewposy - 540);
-	}
 }
 
 void Menu::scrollingCredits(View& view, RenderWindow& window, Event& events, Sprite& home_s)
 {
-	float scrollspeed = 5;
-
-	float viewposx = view.getCenter().x;
+	float scrollspeed = 24.f;
 	float viewposy = view.getCenter().y;
 
 	if (events.type == Event::MouseWheelScrolled)
@@ -487,19 +521,10 @@ void Menu::scrollingCredits(View& view, RenderWindow& window, Event& events, Spr
 		else if (events.mouseWheelScroll.delta < 0 && viewposy < 1150)
 			view.move(0, +scrollspeed);
 	}
-	if (Keyboard::isKeyPressed(Keyboard::E))
-	{
-		screen = 2;
-		view.setCenter(1920 / 2, 1080 / 2);
-		float viewposx = view.getCenter().x;
-		float viewposy = view.getCenter().y;
-		home_s.setPosition(viewposx - 960, viewposy - 540);
-	}
 }
 
 void Menu::runMainMenu(RenderWindow& window, Sprite& Home_sprite, View& view, int& sfx_volume, int& bg_volume)
 {
-	//Window actions:
 	////////////////////////////
 	//                        //
 	//     1. Home Screen     //
@@ -507,7 +532,7 @@ void Menu::runMainMenu(RenderWindow& window, Sprite& Home_sprite, View& view, in
 	////////////////////////////
 	if (screen == 1)
 	{
-		window.draw(Home_sprite);   //Background printing
+		window.draw(Home_sprite);
 	}
 
 	//////////////////////////
@@ -517,18 +542,22 @@ void Menu::runMainMenu(RenderWindow& window, Sprite& Home_sprite, View& view, in
 	//////////////////////////
 	if (screen == 2)
 	{
-		view.setCenter(1920 / 2, 1080 / 2);
+		view.setCenter(960.f, 540.f);
 		window.setView(view);
+		Home_sprite.setPosition(0.f, 0.f);
 
-		window.draw(Home_sprite);   //Background printing
+		window.draw(Home_sprite);
+
+		checkMenuMousePosition(window);
 
 		for (int i = 0; i < 1; ++i)
 			window.draw(MenuText[i]);
 
-		for (int i = 0; i < numbuttons; ++i)   //Printing buttons
+		for (int i = 0; i < numbuttons; ++i)
 			window.draw(buttons_sprite[i]);
 
-		checkMenuMousePosition(window);   //Checking mouse position for clicking buttons
+		window.draw(exit_btn_sprite);
+		window.draw(exit_btn_text);
 	}
 
 	/////////////////////////////
@@ -538,12 +567,14 @@ void Menu::runMainMenu(RenderWindow& window, Sprite& Home_sprite, View& view, in
 	/////////////////////////////
 	if (screen == 5)
 	{
-		window.draw(Home_sprite);   //Background printing
+		view.setCenter(960.f, 540.f);
+		window.setView(view);
+		window.draw(Home_sprite);
 
-		for (int i = 0; i < numofoptions; ++i)   //Printing options window & buttons
+		checkOptionsMousePosition(window, sfx_volume, bg_volume);
+
+		for (int i = 0; i < numofoptions; ++i)
 			window.draw(options_sprite[i]);
-
-		checkOptionsMousePosition(window, sfx_volume, bg_volume);   //Checking mouse position for clicking buttons
 	}
 
 	/////////////////////////////
@@ -559,10 +590,9 @@ void Menu::runMainMenu(RenderWindow& window, Sprite& Home_sprite, View& view, in
 		Home_sprite.setPosition(viewposx - 960, viewposy - 540);
 
 		window.setView(view);
-		window.draw(Home_sprite);   //Background printing
-		window.draw(*escape_text);
-
-		window.draw(*instructions_sprite);     //Printing instructions page
+		window.draw(Home_sprite);
+		window.draw(*instructions_sprite);
+		drawCloseButton(window, view, Home_sprite);
 	}
 
 	////////////////////////
@@ -578,10 +608,9 @@ void Menu::runMainMenu(RenderWindow& window, Sprite& Home_sprite, View& view, in
 		Home_sprite.setPosition(viewposx - 960, viewposy - 540);
 
 		window.setView(view);
-		window.draw(Home_sprite);   //Background printing
-		window.draw(*escape_text);
-
-		window.draw(*credits_sprite);     //Printing credits page
+		window.draw(Home_sprite);
+		window.draw(*credits_sprite);
+		drawCloseButton(window, view, Home_sprite);
 	}
 
 	///////////////////////////
@@ -591,19 +620,16 @@ void Menu::runMainMenu(RenderWindow& window, Sprite& Home_sprite, View& view, in
 	///////////////////////////
 	if (screen == 8)
 	{
-		//Home_sprite.setPosition(viewposx - 960, viewposy - 540);
+		view.setCenter(960.f, 540.f);
+		window.setView(view);
+		Home_sprite.setPosition(0.f, 0.f);
 
-		window.draw(Home_sprite);   //Background printing
-		window.draw(*escape_text);
-
-		window.draw(*highscores_sprite);     //Printing credits page
-
-		if (Keyboard::isKeyPressed(Keyboard::E))
-		{
-			screen = 2;
-		}
+		window.draw(Home_sprite);
+		window.draw(*highscores_sprite);
+		drawCloseButton(window, view, Home_sprite);
 	}
-	
+
+	was_mouse_pressed = Mouse::isButtonPressed(Mouse::Left);
 }
 
 //Destructor

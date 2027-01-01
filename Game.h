@@ -180,6 +180,11 @@ inline void Game::runWindowEvents()
             {
                 menu->setWindow(2);
             }
+            else if (events->key.code == Keyboard::Escape &&
+                     (menu->getWindow() == 5 || menu->getWindow() == 6 || menu->getWindow() == 7 || menu->getWindow() == 8))
+            {
+                menu->returnToMainMenu(*view, *Home_sprite);
+            }
             else if (menu->getWindow() == 9 && (events->key.code == Keyboard::Escape || events->key.code == Keyboard::P))
             {
                 if (!isPaused)
