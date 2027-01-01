@@ -156,6 +156,7 @@ inline void Game::initializeGameGrid()
 inline void Game::createWindow()
 {
     window.create(VideoMode(1920, 1080), "Plants VS Zombies", Style::Fullscreen);
+    window.setFramerateLimit(60);
 }
 
 inline void Game::runWindowEvents()

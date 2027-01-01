@@ -49,7 +49,7 @@ public:
 	Clock eat_animation_clock;
 
 	float zombie_scale = 4;
-	float walk_speed = 0.1;
+	float walk_speed = 0.4f;
 
 	int grid_block_size_y = 98;
 	float position_x = 2020;
@@ -489,7 +489,7 @@ public:
 	Clock eat_animation_clock;
 
 	float zombie_scale = 3.3;
-	float walk_speed = 0.4;
+	float walk_speed = 1.5f;
 
 	int grid_block_size_y = 98;
 	float position_x = 2020;
@@ -948,7 +948,7 @@ public:
 	Clock eat_animation_clock;
 
 	float zombie_scale = 4;
-	float walk_speed = 0.1;
+	float walk_speed = 0.4f;
 
 	int grid_block_size_y = 98;
 	float position_x = 2020;
@@ -1168,7 +1168,7 @@ public:
 	{
 		health = 10;
 		zombie_scale = 2.93f;
-		walk_speed = 0.08f;
+		walk_speed = 0.32f;
 
 		walk_sprites = 4;
 		walk_rows = 1;
@@ -1429,7 +1429,7 @@ public:
 	{
 		health = 20;
 		zombie_scale = 2.8f;
-		walk_speed = 0.08f;
+		walk_speed = 0.32f;
 
 		walk_sprites = 6;
 		walk_rows = 1;

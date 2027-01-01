@@ -1592,9 +1592,18 @@ public:
 
 	}
 
+	void revive(int hp)
+	{
+		dead = false;
+		notExisting = false;
+		health = hp;
+		zombie_present = false;
+		pea_proj.pea_proj_destroy = true;
+	}
+
 	void existence_check()
 	{
-		if (health <= 0)
+		if (health <= 0 && !dead)
 		{
 			end_peaShooter();
 		}
@@ -1810,9 +1819,19 @@ public:
 		dead = true;
 	}
 
+	void revive(int hp)
+	{
+		dead = false;
+		notExisting = false;
+		health = hp;
+		sun_show = false;
+		spitSFX_help = false;
+		Sun_spit_clock.restart();
+	}
+
 	void existence_check()
 	{
-		if (health <= 0)
+		if (health <= 0 && !dead)
 		{
 			end_sunflower();
 		}
@@ -1983,8 +2002,8 @@ public:
 	void end_peaShooter2()
 	{
 		dead = true;
-		std::cout << "\npeashooter ended\n";
-		//notExisting = true;
+		health = -1;
+		notExisting = true;
 		position_x = -200;
 		position_y = -200;
 		zombie_present = false;
@@ -2000,9 +2019,19 @@ public:
 		pea_proj2.pea_proj_destroy = true;
 	}
 
+	void revive(int hp)
+	{
+		dead = false;
+		notExisting = false;
+		health = hp;
+		zombie_present = false;
+		pea_proj1.pea_proj_destroy = true;
+		pea_proj2.pea_proj_destroy = true;
+	}
+
 	void existence_check()
 	{
-		if (health <= 0)
+		if (health <= 0 && !dead)
 		{
 			end_peaShooter2();
 		}
@@ -2187,9 +2216,18 @@ public:
 
 	}
 
+	void revive(int hp)
+	{
+		dead = false;
+		notExisting = false;
+		health = hp;
+		zombie_present = false;
+		pea_proj.pea_proj_destroy = true;
+	}
+
 	void existence_check()
 	{
-		if (health <= 0)
+		if (health <= 0 && !dead)
 		{
 			end_peaShooter();
 		}
@@ -2345,9 +2383,16 @@ public:
 
 	}
 
+	void revive(int hp)
+	{
+		dead = false;
+		notExisting = false;
+		health = hp;
+	}
+
 	void existence_check()
 	{
-		if (health <= 0)
+		if (health <= 0 && !dead)
 		{
 			end_wallnut();
 		}
@@ -2531,9 +2576,18 @@ public:
 
 	}
 
+	void revive(int hp)
+	{
+		dead = false;
+		notExisting = false;
+		health = hp;
+		zombie_present = false;
+		snow_proj.pea_proj_destroy = true;
+	}
+
 	void existence_check()
 	{
-		if (health <= 0)
+		if (health <= 0 && !dead)
 		{
 			end_peaShooter();
 		}
@@ -2719,9 +2773,18 @@ public:
 
 	}
 
+	void revive(int hp)
+	{
+		dead = false;
+		notExisting = false;
+		health = hp;
+		zombie_present = false;
+		pea_proj.pea_proj_destroy = true;
+	}
+
 	void existence_check()
 	{
-		if (health <= 0)
+		if (health <= 0 && !dead)
 		{
 			end_peaShooter();
 		}

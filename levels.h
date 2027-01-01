@@ -260,10 +260,21 @@ public:
 			}
 			if (!heartBool[0] && !heartBool[1])
 			{
+				int count = 0;
 				for (int i = 0; i < 5; i += 1)
 				{
 					for (int j = 0; j < 9; j += 1)
+					{
+						allPlants.cats[count].end_peaShooter();
+						allPlants.fumePlant[count].end_peaShooter();
+						allPlants.testPlant[count].end_peaShooter();
+						allPlants.snowPlant[count].end_peaShooter();
+						allPlants.repeater[count].end_peaShooter2();
+						allPlants.sunflowers[count].end_sunflower();
+						allPlants.wallnuts[count].end_wallnut();
 						Game_grid[i][j] = 'Z';
+						count += 1;
+					}
 				}
 
 				ded.Over_display(window, level_screens);
@@ -276,6 +287,14 @@ public:
 
 	void level_collision_function(int& sfx_volume, PLANTS& allPlants)
 	{
+		for (int i = 0; i < 45; i += 1)
+		{
+			allPlants.testPlant[i].zombie_present = false;
+			allPlants.snowPlant[i].zombie_present = false;
+			allPlants.repeater[i].zombie_present = false;
+			allPlants.fumePlant[i].zombie_present = false;
+			allPlants.cats[i].zombie_present = false;
+		}
 
 		////////////////////////////////////zombie collision projectile	
 
@@ -682,8 +701,8 @@ public:
 					float x = level_scale_x * grid_block_size_x * j + grid_start_point_x;
 					float y = level_scale_y * grid_block_size_y * i + grid_start_point_y + 30;
 
-					allPlants.wallnuts[repeater_count].position_set(x, y);
-					allPlants.wallnuts[repeater_count].draw_wall(window, i, sfx_volume);
+					allPlants.wallnuts[wall_count].position_set(x, y);
+					allPlants.wallnuts[wall_count].draw_wall(window, i, sfx_volume);
 				}
 
 				else if (Game_grid[i][j] == 'N')
@@ -815,8 +834,13 @@ public:
 					{
 
 						if (
-							allPlants.testPlant[count].health <= 0 || allPlants.sunflowers[count].health <= 0 || allPlants.wallnuts[count].health <= 0 || allPlants.fumePlant[count].health <= 0
-							|| allPlants.snowPlant[count].health <= 0 || allPlants.repeater[count].health <= 0 || allPlants.cats[count].health <= 0
+							(Game_grid[i][j] == 'P' && allPlants.testPlant[count].health <= 0) ||
+							(Game_grid[i][j] == 'S' && allPlants.sunflowers[count].health <= 0) ||
+							(Game_grid[i][j] == 'W' && allPlants.wallnuts[count].health <= 0) ||
+							(Game_grid[i][j] == 'F' && allPlants.fumePlant[count].health <= 0) ||
+							(Game_grid[i][j] == 'N' && allPlants.snowPlant[count].health <= 0) ||
+							(Game_grid[i][j] == 'R' && allPlants.repeater[count].health <= 0) ||
+							(Game_grid[i][j] == 'T' && allPlants.cats[count].health <= 0)
 							)
 							Game_grid[i][j] = 'Z';
 
@@ -831,8 +855,7 @@ public:
 							//////////////// plant particulars
 							if (selected_identifier == 'P')
 							{
-								allPlants.testPlant[count].dead = false;
-								allPlants.testPlant[count].health = 5;
+								allPlants.testPlant[count].revive(5);
 								allPlants.pea_packet.recharge_clock_pea.restart();
 								allPlants.pea_packet.isSelected = false;
 							}
@@ -840,8 +863,7 @@ public:
 
 							else if (selected_identifier == 'S')
 							{
-								allPlants.sunflowers[count].dead = false;
-								allPlants.sunflowers[count].health = 5;
+								allPlants.sunflowers[count].revive(5);
 								allPlants.sun_pack.recharge_clock.restart();
 								allPlants.sun_pack.isSelected = false;
 							}
@@ -861,8 +883,7 @@ public:
 
 							else if (selected_identifier == 'W')
 							{
-								allPlants.wallnuts[count].dead = false;
-								allPlants.wallnuts[count].health = 30;
+								allPlants.wallnuts[count].revive(30);
 								allPlants.wall_pack.recharge_clock_wall.restart();
 								allPlants.wall_pack.isSelected = false;
 							}
@@ -870,32 +891,28 @@ public:
 
 							else if (selected_identifier == 'R')
 							{
-								allPlants.repeater[count].dead = false;
-								allPlants.repeater[count].health = 7;
+								allPlants.repeater[count].revive(7);
 								allPlants.pea2_packet.recharge_clock_pea.restart();
 								allPlants.pea2_packet.isSelected = false;
 							}
 
 							else if (selected_identifier == 'T')
 							{
-								allPlants.cats[count].dead = false;
-								allPlants.cats[count].health = 4;
+								allPlants.cats[count].revive(4);
 								allPlants.cat_pack.recharge_clock_cab.restart();
 								allPlants.cat_pack.isSelected = false;
 							}
 
 							else if (selected_identifier == 'N')
 							{
-								allPlants.snowPlant[count].dead = false;
-								allPlants.snowPlant[count].health = 4;
+								allPlants.snowPlant[count].revive(4);
 								allPlants.snow_packet.recharge_clock_pea.restart();
 								allPlants.snow_packet.isSelected = false;
 							}
 
 							else if (selected_identifier == 'F')
 							{
-								allPlants.fumePlant[count].dead = false;
-								allPlants.fumePlant[count].health = 4;
+								allPlants.fumePlant[count].revive(4);
 								allPlants.fume_pack.recharge_clock_pea.restart();
 								allPlants.fume_pack.isSelected = false;
 							}
@@ -1205,7 +1222,14 @@ public:
 
 	void level_collision_function(int& sfx_volume, PLANTS& allPlants)
 	{
-
+		for (int i = 0; i < 45; i += 1)
+		{
+			allPlants.testPlant[i].zombie_present = false;
+			allPlants.snowPlant[i].zombie_present = false;
+			allPlants.repeater[i].zombie_present = false;
+			allPlants.fumePlant[i].zombie_present = false;
+			allPlants.cats[i].zombie_present = false;
+		}
 
 		////////////////////////////////////zombie collision projectile	
 
@@ -1688,8 +1712,8 @@ public:
 					float x = level_scale_x * grid_block_size_x * j + grid_start_point_x;
 					float y = level_scale_y * grid_block_size_y * i + grid_start_point_y + 30;
 
-					allPlants.wallnuts[repeater_count].position_set(x, y);
-					allPlants.wallnuts[repeater_count].draw_wall(window, i, sfx_volume);
+					allPlants.wallnuts[wall_count].position_set(x, y);
+					allPlants.wallnuts[wall_count].draw_wall(window, i, sfx_volume);
 				}
 
 				else if (Game_grid[i][j] == 'N')
@@ -1821,8 +1845,13 @@ public:
 					{
 
 						if (
-							allPlants.testPlant[count].health <= 0 || allPlants.sunflowers[count].health <= 0 || allPlants.wallnuts[count].health <= 0 || allPlants.fumePlant[count].health <= 0
-							|| allPlants.snowPlant[count].health <= 0 || allPlants.repeater[count].health <= 0 || allPlants.cats[count].health <= 0
+							(Game_grid[i][j] == 'P' && allPlants.testPlant[count].health <= 0) ||
+							(Game_grid[i][j] == 'S' && allPlants.sunflowers[count].health <= 0) ||
+							(Game_grid[i][j] == 'W' && allPlants.wallnuts[count].health <= 0) ||
+							(Game_grid[i][j] == 'F' && allPlants.fumePlant[count].health <= 0) ||
+							(Game_grid[i][j] == 'N' && allPlants.snowPlant[count].health <= 0) ||
+							(Game_grid[i][j] == 'R' && allPlants.repeater[count].health <= 0) ||
+							(Game_grid[i][j] == 'T' && allPlants.cats[count].health <= 0)
 							)
 							Game_grid[i][j] = 'Z';
 
@@ -1837,8 +1866,7 @@ public:
 							//////////////// plant particulars
 							if (selected_identifier == 'P')
 							{
-								allPlants.testPlant[count].dead = false;
-								allPlants.testPlant[count].health = 5;
+								allPlants.testPlant[count].revive(5);
 								allPlants.pea_packet.recharge_clock_pea.restart();
 								allPlants.pea_packet.isSelected = false;
 							}
@@ -1846,8 +1874,7 @@ public:
 
 							else if (selected_identifier == 'S')
 							{
-								allPlants.sunflowers[count].dead = false;
-								allPlants.sunflowers[count].health = 5;
+								allPlants.sunflowers[count].revive(5);
 								allPlants.sun_pack.recharge_clock.restart();
 								allPlants.sun_pack.isSelected = false;
 							}
@@ -1867,8 +1894,7 @@ public:
 
 							else if (selected_identifier == 'W')
 							{
-								allPlants.wallnuts[count].dead = false;
-								allPlants.wallnuts[count].health = 30;
+								allPlants.wallnuts[count].revive(30);
 								allPlants.wall_pack.recharge_clock_wall.restart();
 								allPlants.wall_pack.isSelected = false;
 							}
@@ -1876,32 +1902,28 @@ public:
 
 							else if (selected_identifier == 'R')
 							{
-								allPlants.repeater[count].dead = false;
-								allPlants.repeater[count].health = 7;
+								allPlants.repeater[count].revive(7);
 								allPlants.pea2_packet.recharge_clock_pea.restart();
 								allPlants.pea2_packet.isSelected = false;
 							}
 
 							else if (selected_identifier == 'T')
 							{
-								allPlants.cats[count].dead = false;
-								allPlants.cats[count].health = 4;
+								allPlants.cats[count].revive(4);
 								allPlants.cat_pack.recharge_clock_cab.restart();
 								allPlants.cat_pack.isSelected = false;
 							}
 
 							else if (selected_identifier == 'N')
 							{
-								allPlants.snowPlant[count].dead = false;
-								allPlants.snowPlant[count].health = 4;
+								allPlants.snowPlant[count].revive(4);
 								allPlants.snow_packet.recharge_clock_pea.restart();
 								allPlants.snow_packet.isSelected = false;
 							}
 
 							else if (selected_identifier == 'F')
 							{
-								allPlants.fumePlant[count].dead = false;
-								allPlants.fumePlant[count].health = 4;
+								allPlants.fumePlant[count].revive(4);
 								allPlants.fume_pack.recharge_clock_pea.restart();
 								allPlants.fume_pack.isSelected = false;
 							}
@@ -2221,7 +2243,14 @@ public:
 
 	void level_collision_function(int& sfx_volume, PLANTS& allPlants)
 	{
-
+		for (int i = 0; i < 45; i += 1)
+		{
+			allPlants.testPlant[i].zombie_present = false;
+			allPlants.snowPlant[i].zombie_present = false;
+			allPlants.repeater[i].zombie_present = false;
+			allPlants.fumePlant[i].zombie_present = false;
+			allPlants.cats[i].zombie_present = false;
+		}
 
 		////////////////////////////////////zombie collision projectile	
 
@@ -2704,8 +2733,8 @@ public:
 					float x = level_scale_x * grid_block_size_x * j + grid_start_point_x;
 					float y = level_scale_y * grid_block_size_y * i + grid_start_point_y + 30;
 
-					allPlants.wallnuts[repeater_count].position_set(x, y);
-					allPlants.wallnuts[repeater_count].draw_wall(window, i, sfx_volume);
+					allPlants.wallnuts[wall_count].position_set(x, y);
+					allPlants.wallnuts[wall_count].draw_wall(window, i, sfx_volume);
 				}
 
 				else if (Game_grid[i][j] == 'N')
@@ -2841,8 +2870,13 @@ public:
 					{
 
 						if (
-							allPlants.testPlant[count].health <= 0 || allPlants.sunflowers[count].health <= 0 || allPlants.wallnuts[count].health <= 0 || allPlants.fumePlant[count].health <= 0
-							|| allPlants.snowPlant[count].health <= 0 || allPlants.repeater[count].health <= 0 || allPlants.cats[count].health <= 0
+							(Game_grid[i][j] == 'P' && allPlants.testPlant[count].health <= 0) ||
+							(Game_grid[i][j] == 'S' && allPlants.sunflowers[count].health <= 0) ||
+							(Game_grid[i][j] == 'W' && allPlants.wallnuts[count].health <= 0) ||
+							(Game_grid[i][j] == 'F' && allPlants.fumePlant[count].health <= 0) ||
+							(Game_grid[i][j] == 'N' && allPlants.snowPlant[count].health <= 0) ||
+							(Game_grid[i][j] == 'R' && allPlants.repeater[count].health <= 0) ||
+							(Game_grid[i][j] == 'T' && allPlants.cats[count].health <= 0)
 							)
 							Game_grid[i][j] = 'Z';
 
@@ -2857,8 +2891,7 @@ public:
 							//////////////// plant particulars
 							if (selected_identifier == 'P')
 							{
-								allPlants.testPlant[count].dead = false;
-								allPlants.testPlant[count].health = 5;
+								allPlants.testPlant[count].revive(5);
 								allPlants.pea_packet.recharge_clock_pea.restart();
 								allPlants.pea_packet.isSelected = false;
 							}
@@ -2866,8 +2899,7 @@ public:
 
 							else if (selected_identifier == 'S')
 							{
-								allPlants.sunflowers[count].dead = false;
-								allPlants.sunflowers[count].health = 5;
+								allPlants.sunflowers[count].revive(5);
 								allPlants.sun_pack.recharge_clock.restart();
 								allPlants.sun_pack.isSelected = false;
 							}
@@ -2887,8 +2919,7 @@ public:
 
 							else if (selected_identifier == 'W')
 							{
-								allPlants.wallnuts[count].dead = false;
-								allPlants.wallnuts[count].health = 30;
+								allPlants.wallnuts[count].revive(30);
 								allPlants.wall_pack.recharge_clock_wall.restart();
 								allPlants.wall_pack.isSelected = false;
 							}
@@ -2896,32 +2927,28 @@ public:
 
 							else if (selected_identifier == 'R')
 							{
-								allPlants.repeater[count].dead = false;
-								allPlants.repeater[count].health = 7;
+								allPlants.repeater[count].revive(7);
 								allPlants.pea2_packet.recharge_clock_pea.restart();
 								allPlants.pea2_packet.isSelected = false;
 							}
 
 							else if (selected_identifier == 'T')
 							{
-								allPlants.cats[count].dead = false;
-								allPlants.cats[count].health = 4;
+								allPlants.cats[count].revive(4);
 								allPlants.cat_pack.recharge_clock_cab.restart();
 								allPlants.cat_pack.isSelected = false;
 							}
 
 							else if (selected_identifier == 'N')
 							{
-								allPlants.snowPlant[count].dead = false;
-								allPlants.snowPlant[count].health = 4;
+								allPlants.snowPlant[count].revive(4);
 								allPlants.snow_packet.recharge_clock_pea.restart();
 								allPlants.snow_packet.isSelected = false;
 							}
 
 							else if (selected_identifier == 'F')
 							{
-								allPlants.fumePlant[count].dead = false;
-								allPlants.fumePlant[count].health = 4;
+								allPlants.fumePlant[count].revive(4);
 								allPlants.fume_pack.recharge_clock_pea.restart();
 								allPlants.fume_pack.isSelected = false;
 							}

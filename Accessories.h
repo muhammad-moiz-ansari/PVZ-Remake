@@ -81,7 +81,7 @@ public:
 		}
 
 		if (y < end_)
-			y += 0.5;
+			y += 2.0f;
 
 		if (animation_cycles > 1)
 			animation_cycles = 0;
@@ -103,7 +103,6 @@ public:
 		{
 			//maybe random "stuff" here as well
 			sun_clock.restart();
-			srand(time(0));
 			int x_drop = 500 + rand() % 1300;
 			setSun_collect(x_drop, -50);
 			sun_count += 25;
@@ -118,14 +117,12 @@ public:
 
 		if (sun_clock.getElapsedTime().asSeconds() > 10)
 		{
-			srand(time(0));
 			draw_sun(window, 500);
 		}
 
 
 		if (sun_clock.getElapsedTime().asSeconds() > 18)
 		{
-			srand(time(0));
 			sun_clock.restart();
 			int x_drop = 500 + rand() % 1300;
 			setSun_collect(x_drop, -30);
@@ -536,7 +533,7 @@ public:
 			}
 
 
-			position_x += 1.9;
+			position_x += 7.5f;
 		}
 		if (position_x > 1900)
 		{
