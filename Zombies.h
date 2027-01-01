@@ -61,17 +61,17 @@ public:
 	Clock drop_clock;
 	float row_number = -1;
 
-	SoundBuffer hitBuff;
-	Sound hitSFX;
+	SharedSoundBuffer hitBuff;
+	SharedSound hitSFX;
 
-	SoundBuffer deadBuff;
-	Sound deadSFX;
+	SharedSoundBuffer deadBuff;
+	SharedSound deadSFX;
 
-	SoundBuffer voiceBuff[4];
-	Sound voiceSFX[4];
+	SharedSoundBuffer voiceBuff[4];
+	SharedSound voiceSFX[4];
 
-	SoundBuffer eatBuff;
-	Sound eatSFX;
+	SharedSoundBuffer eatBuff;
+	SharedSound eatSFX;
 	bool sfx_help = true;
 	bool isEating = false;
 	Clock eatSFX_clock;
@@ -501,17 +501,17 @@ public:
 	Clock drop_clock;
 	float row_number = -1;
 
-	SoundBuffer hitBuff;
-	Sound hitSFX;
+	SharedSoundBuffer hitBuff;
+	SharedSound hitSFX;
 
-	SoundBuffer deadBuff;
-	Sound deadSFX;
+	SharedSoundBuffer deadBuff;
+	SharedSound deadSFX;
 
-	SoundBuffer voiceBuff[4];
-	Sound voiceSFX[4];
+	SharedSoundBuffer voiceBuff[4];
+	SharedSound voiceSFX[4];
 
-	SoundBuffer eatBuff;
-	Sound eatSFX;
+	SharedSoundBuffer eatBuff;
+	SharedSound eatSFX;
 	bool sfx_help = true;
 	bool isEating = false;
 	Clock eatSFX_clock;
@@ -914,8 +914,11 @@ public:
 
 	~FootballZombie()
 	{
-		delete walk;
-		delete walk_2;
+		delete[] walk;
+		delete[] walk_2;
+		delete[] eat;
+		delete[] eat_2;
+		delete[] noHead;
 	}
 };
 
@@ -957,17 +960,17 @@ public:
 	Clock drop_clock;
 	float row_number = -1;
 
-	SoundBuffer hitBuff;
-	Sound hitSFX;
+	SharedSoundBuffer hitBuff;
+	SharedSound hitSFX;
 
-	SoundBuffer deadBuff;
-	Sound deadSFX;
+	SharedSoundBuffer deadBuff;
+	SharedSound deadSFX;
 
-	SoundBuffer voiceBuff[4];
-	Sound voiceSFX[4];
+	SharedSoundBuffer voiceBuff[4];
+	SharedSound voiceSFX[4];
 
-	SoundBuffer eatBuff;
-	Sound eatSFX;
+	SharedSoundBuffer eatBuff;
+	SharedSound eatSFX;
 	bool sfx_help = true;
 
 	Clock eatSFX_clock;
@@ -1129,7 +1132,7 @@ public:
 
 	~FlyingZombie()
 	{
-		delete walk;
+		delete[] walk;
 	}
 };
 

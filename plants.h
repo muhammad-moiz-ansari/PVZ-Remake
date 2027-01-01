@@ -1272,8 +1272,8 @@ public:
 	Sprite pea;
 	bool pea_proj_destroy = false;
 
-	SoundBuffer shootBuff;
-	Sound shoot_sfx;
+	SharedSoundBuffer shootBuff;
+	SharedSound shoot_sfx;
 
 	Clock shooting_animation_adjustment_clock;
 	Clock pea_shoot_clock;
@@ -1360,8 +1360,8 @@ public:
 	Sprite pea;
 	bool pea_proj_destroy = false;
 
-	SoundBuffer shootBuff;
-	Sound shoot_sfx;
+	SharedSoundBuffer shootBuff;
+	SharedSound shoot_sfx;
 
 	Clock shooting_animation_adjustment_clock;
 	Clock pea_shoot_clock;
@@ -1603,7 +1603,7 @@ public:
 
 	~peashooter()
 	{
-		delete Peashooter_idle;
+		delete[] Peashooter_idle;
 	}
 
 
@@ -1618,8 +1618,8 @@ class SunFlower
 	Clock sun_animation_clock;
 	int animation_cycles = 0;
 	bool notExisting = false;
-	SoundBuffer spitBuff;
-	Sound spitSFX;
+	SharedSoundBuffer spitBuff;
+	SharedSound spitSFX;
 
 
 
@@ -1631,8 +1631,8 @@ class SunFlower
 	float x_sun = -100;
 	float y_sun = -100;
 	int animation_cycles_sun = 0;
-	SoundBuffer sunBuff;
-	Sound sunSFX;
+	SharedSoundBuffer sunBuff;
+	SharedSound sunSFX;
 	bool sun_show = false;
 	Clock actual_sun_animation_clock;
 	Clock sun_drop_animation_clock;
@@ -2011,7 +2011,7 @@ public:
 
 	~peashooter2()
 	{
-		delete Peashooter2_idle;
+		delete[] Peashooter2_idle;
 	}
 
 
@@ -2198,7 +2198,7 @@ public:
 
 	~Cattail()
 	{
-		delete Peashooter_idle;
+		delete[] Peashooter_idle;
 	}
 
 
@@ -2356,7 +2356,7 @@ public:
 
 	~Wallnut()
 	{
-		delete wallnuts;
+		delete[] wallnuts;
 	}
 
 
@@ -2542,7 +2542,7 @@ public:
 
 	~snow_peashooter()
 	{
-		delete snow_Peashooter_idle;
+		delete[] snow_Peashooter_idle;
 	}
 
 
@@ -2730,7 +2730,7 @@ public:
 
 	~FumeShroom()
 	{
-		delete Peashooter_idle;
+		delete[] Peashooter_idle;
 	}
 
 
@@ -2759,8 +2759,8 @@ public:
 	float position_y = -100;
 
 	bool exp = true;
-	Sound expSFX;
-	SoundBuffer expBuff;
+	SharedSound expSFX;
+	SharedSoundBuffer expBuff;
 
 
 	Cherry()
@@ -2878,8 +2878,8 @@ public:
 	float position_y = -100;
 
 	bool exp = true;
-	Sound expSFX;
-	SoundBuffer expBuff;
+	SharedSound expSFX;
+	SharedSoundBuffer expBuff;
 
 
 	Blover()

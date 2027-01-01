@@ -25,6 +25,7 @@
     <ClInclude Include="levels.h" />
     <ClInclude Include="Menu.h" />
     <ClInclude Include="plants.h" />
+    <ClInclude Include="SoundManager.h" />
     <ClInclude Include="Zombies.h" />
   </ItemGroup>
   <ItemGroup>

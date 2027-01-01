@@ -6,6 +6,7 @@
 #include <SFML/Graphics.hpp>
 #include <SFML/Window.hpp>
 #include "Menu.h"
+#include "SoundManager.h"
 #include "plants.h"
 #include "Accessories.h"
 #include "Zombies.h"
