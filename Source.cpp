@@ -35,15 +35,18 @@ int main()
         // Window Events
         game->runWindowEvents();
 
+        // Clear back buffer before drawing the new frame
+        game->getWindow().clear();
+
         // Running Main Menu
         game->getMenu()->runMainMenu(game->getWindow(), game->getHomeSprite(), game->getView(), game->getsfx_Volume(), game->getbg_volume());
 
         // Gameplay / Level Rendering
         game->drawGame();
 
-        // Display & Clear
+        // Present frame & pace cleanly on high-refresh displays
         game->getWindow().display();
-        game->getWindow().clear();
+        game->paceFrame();
     }
 
     delete game;

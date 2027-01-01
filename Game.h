@@ -1,7 +1,18 @@
 #pragma once
+#include <chrono>
 #include <fstream>
 #include <iostream>
 #include <string>
+#include <thread>
+#ifdef _WIN32
+#ifndef NOMINMAX
+#define NOMINMAX
+#endif
+#ifndef WIN32_LEAN_AND_MEAN
+#define WIN32_LEAN_AND_MEAN
+#endif
+#include <windows.h>
+#endif
 using namespace sf;
 
 class Game
@@ -46,9 +57,14 @@ private:
 
     Music bgMusic;
     std::string currentTrack;
+    float lastMusicVolume;
 
     int level_screen;
     bool isPaused;
+    bool pauseRequested;
+
+    bool needManualPace;
+    std::chrono::steady_clock::time_point nextFrameTime;
 
 public:
     Game();
@@ -66,6 +82,7 @@ public:
     void runWindowEvents();
     void initializeGameGrid();
     void createWindow();
+    void paceFrame();
     void resetSession();
     void updateMusic();
     void drawGame();
@@ -78,6 +95,9 @@ inline Game::Game()
     Game_grid = nullptr;
     level_screen = 1;
     isPaused = false;
+    pauseRequested = false;
+    lastMusicVolume = -1.f;
+    needManualPace = false;
 
     // Font
     general_font = new Font();
@@ -162,7 +182,44 @@ inline void Game::initializeGameGrid()
 inline void Game::createWindow()
 {
     window.create(VideoMode(1920, 1080), "Plants VS Zombies", Style::Fullscreen);
-    window.setFramerateLimit(60);
+    window.setVerticalSyncEnabled(true);
+
+    needManualPace = false;
+#ifdef _WIN32
+    DEVMODEW dm{};
+    dm.dmSize = sizeof(dm);
+    if (EnumDisplaySettingsW(nullptr, ENUM_CURRENT_SETTINGS, &dm) && dm.dmDisplayFrequency > 62)
+    {
+        needManualPace = true;
+    }
+#endif
+    nextFrameTime = std::chrono::steady_clock::now();
+}
+
+inline void Game::paceFrame()
+{
+    if (!needManualPace)
+        return;
+
+    constexpr auto frameDuration = std::chrono::microseconds(16667);
+    nextFrameTime += frameDuration;
+    auto now = std::chrono::steady_clock::now();
+
+    if (now > nextFrameTime + frameDuration)
+    {
+        nextFrameTime = now;
+        return;
+    }
+
+    while (now < nextFrameTime)
+    {
+        auto remaining = nextFrameTime - now;
+        if (remaining > std::chrono::milliseconds(2))
+            std::this_thread::sleep_for(std::chrono::milliseconds(1));
+        else
+            std::this_thread::yield();
+        now = std::chrono::steady_clock::now();
+    }
 }
 
 inline void Game::runWindowEvents()
@@ -189,8 +246,7 @@ inline void Game::runWindowEvents()
             {
                 if (!isPaused)
                 {
-                    pauseMenu.open(window);
-                    isPaused = true;
+                    pauseRequested = true;
                 }
                 else if (pauseMenu.isInSettings())
                 {
@@ -210,8 +266,7 @@ inline void Game::runWindowEvents()
             {
                 if (pauseMenu.getPauseButtonBounds().contains(mousePos))
                 {
-                    pauseMenu.open(window);
-                    isPaused = true;
+                    pauseRequested = true;
                 }
             }
             else
@@ -265,6 +320,7 @@ inline void Game::resetSession()
     }
 
     isPaused = false;
+    pauseRequested = false;
 }
 
 inline void Game::updateMusic()
@@ -308,7 +364,11 @@ inline void Game::updateMusic()
     }
 
     float vol = isPaused ? (bg_volume * 0.35f) : static_cast<float>(bg_volume);
-    bgMusic.setVolume(vol);
+    if (vol != lastMusicVolume)
+    {
+        bgMusic.setVolume(vol);
+        lastMusicVolume = vol;
+    }
 }
 
 inline void Game::drawGame()
@@ -379,6 +439,7 @@ inline void Game::drawGame()
         if (level_screen == 0)
         {
             isPaused = false;
+            pauseRequested = false;
             level_screen = 1;
             getMenu()->setWindow(2);
             return;
@@ -393,23 +454,32 @@ inline void Game::drawGame()
         if (level_screen == 1)
         {
             level1->draw_level(window, grid_start_point_x, grid_start_point_y, grid_block_size_x, grid_block_size_y, level_scale_x, level_scale_y, Game_grid, sfx_volume, allPlants, level_screen);
-            level1->level_collision_function(sfx_volume, allPlants);
+            if (!pauseRequested) level1->level_collision_function(sfx_volume, allPlants);
             level1->draw_plants(window, level_scale_x, level_scale_y, grid_block_size_x, grid_block_size_y, grid_start_point_x, grid_start_point_y, Game_grid, sfx_volume, allPlants);
-            level1->placement(window, grid_start_point_x, grid_block_size_x, level_scale_x, grid_start_point_y, grid_block_size_y, level_scale_y, Game_grid, sfx_volume, allPlants);
+            if (!pauseRequested) level1->placement(window, grid_start_point_x, grid_block_size_x, level_scale_x, grid_start_point_y, grid_block_size_y, level_scale_y, Game_grid, sfx_volume, allPlants);
         }
         else if (level_screen == 2)
         {
             level2->draw_level(window, grid_start_point_x, grid_start_point_y, grid_block_size_x, grid_block_size_y, level_scale_x, level_scale_y, Game_grid, sfx_volume, allPlants, level_screen);
-            level2->level_collision_function(sfx_volume, allPlants);
+            if (!pauseRequested) level2->level_collision_function(sfx_volume, allPlants);
             level2->draw_plants(window, level_scale_x, level_scale_y, grid_block_size_x, grid_block_size_y, grid_start_point_x, grid_start_point_y, Game_grid, sfx_volume, allPlants);
-            level2->placement(window, grid_start_point_x, grid_block_size_x, level_scale_x, grid_start_point_y, grid_block_size_y, level_scale_y, Game_grid, sfx_volume, allPlants);
+            if (!pauseRequested) level2->placement(window, grid_start_point_x, grid_block_size_x, level_scale_x, grid_start_point_y, grid_block_size_y, level_scale_y, Game_grid, sfx_volume, allPlants);
         }
         else if (level_screen == 3)
         {
             level3->draw_level(window, grid_start_point_x, grid_start_point_y, grid_block_size_x, grid_block_size_y, level_scale_x, level_scale_y, Game_grid, sfx_volume, allPlants, level_screen);
-            level3->level_collision_function(sfx_volume, allPlants);
+            if (!pauseRequested) level3->level_collision_function(sfx_volume, allPlants);
             level3->draw_plants(window, level_scale_x, level_scale_y, grid_block_size_x, grid_block_size_y, grid_start_point_x, grid_start_point_y, Game_grid, sfx_volume, allPlants);
-            level3->placement(window, grid_start_point_x, grid_block_size_x, level_scale_x, grid_start_point_y, grid_block_size_y, level_scale_y, Game_grid, sfx_volume, allPlants);
+            if (!pauseRequested) level3->placement(window, grid_start_point_x, grid_block_size_x, level_scale_x, grid_start_point_y, grid_block_size_y, level_scale_y, Game_grid, sfx_volume, allPlants);
+        }
+
+        if (pauseRequested)
+        {
+            pauseMenu.open(window);
+            pauseRequested = false;
+            isPaused = true;
+            pauseMenu.draw(window, bg_volume, sfx_volume);
+            return;
         }
 
         pauseMenu.drawPauseButton(window);

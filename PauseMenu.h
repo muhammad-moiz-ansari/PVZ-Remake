@@ -21,6 +21,8 @@ private:
     sf::Texture pauseBtnTex;
     sf::Sprite pauseBtnSprite;
     sf::Texture backdropTex;
+    sf::RenderTexture blurPass1;
+    sf::RenderTexture blurPass2;
     sf::Sprite backdropSprite;
     bool hasBackdrop = false;
     bool inSettings = false;
@@ -225,8 +227,44 @@ public:
         {
             backdropTex.create(sz.x, sz.y);
             backdropTex.update(window);
-            backdropSprite.setTexture(backdropTex, true);
-            backdropSprite.setScale(1920.f / static_cast<float>(sz.x), 1080.f / static_cast<float>(sz.y));
+            backdropTex.setSmooth(true);
+
+            // Two-pass bilinear downsample for a smooth frosted-glass blur (runs once on pause)
+            const unsigned int pass1W = 480;
+            const unsigned int pass1H = 270;
+            const unsigned int pass2W = 240;
+            const unsigned int pass2H = 135;
+
+            if (blurPass1.create(pass1W, pass1H) && blurPass2.create(pass2W, pass2H))
+            {
+                sf::Sprite s1(backdropTex);
+                s1.setScale(static_cast<float>(pass1W) / static_cast<float>(sz.x),
+                            static_cast<float>(pass1H) / static_cast<float>(sz.y));
+                blurPass1.clear();
+                blurPass1.draw(s1);
+                blurPass1.display();
+                blurPass1.setSmooth(true);
+
+                sf::Sprite s2(blurPass1.getTexture());
+                s2.setScale(static_cast<float>(pass2W) / static_cast<float>(pass1W),
+                            static_cast<float>(pass2H) / static_cast<float>(pass1H));
+                blurPass2.clear();
+                blurPass2.draw(s2);
+                blurPass2.display();
+                blurPass2.setSmooth(true);
+
+                backdropSprite.setTexture(blurPass2.getTexture(), true);
+                backdropSprite.setScale(1920.f / static_cast<float>(pass2W),
+                                        1080.f / static_cast<float>(pass2H));
+            }
+            else
+            {
+                backdropSprite.setTexture(backdropTex, true);
+                backdropSprite.setScale(1920.f / static_cast<float>(sz.x),
+                                        1080.f / static_cast<float>(sz.y));
+            }
+
+            backdropSprite.setPosition(0.f, 0.f);
             hasBackdrop = true;
         }
     }
@@ -301,7 +339,7 @@ public:
             window.draw(backdropSprite);
 
         sf::RectangleShape dim(sf::Vector2f(1920.f, 1080.f));
-        dim.setFillColor(sf::Color(0, 0, 0, 155));
+        dim.setFillColor(sf::Color(8, 10, 18, 125));
         window.draw(dim);
 
         const float w = 720.f;
